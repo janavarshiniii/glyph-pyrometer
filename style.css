@@ -236,6 +236,8 @@ html, body {
 }
 
 #overlay-title .title-panel {
+  position: relative;
+  overflow: hidden;
   width: 100%;
   height: 100%;
   border: 2px solid rgba(224, 185, 126, 0.35);
@@ -251,26 +253,111 @@ html, body {
   box-shadow: inset 0 0 80px rgba(0, 0, 0, 0.45);
 }
 
+.home-fx {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.sand-drift {
+  position: absolute;
+  left: -20%;
+  right: -20%;
+  bottom: -10%;
+  height: 42%;
+  background: radial-gradient(ellipse at 50% 100%, rgba(224, 185, 126, 0.18), transparent 70%);
+  animation: driftBreeze 8s ease-in-out infinite alternate;
+}
+
+.mote {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(246, 231, 200, 0.55);
+  box-shadow: 0 0 8px rgba(224, 185, 126, 0.4);
+  animation: floatMote 10s linear infinite;
+}
+
+.m1 { width: 4px; height: 4px; left: 12%; top: 75%; animation-duration: 9s; animation-delay: 0s; }
+.m2 { width: 6px; height: 6px; left: 26%; top: 82%; animation-duration: 12s; animation-delay: -3s; }
+.m3 { width: 3px; height: 3px; left: 41%; top: 68%; animation-duration: 8s; animation-delay: -5s; }
+.m4 { width: 5px; height: 5px; left: 56%; top: 86%; animation-duration: 11s; animation-delay: -2s; }
+.m5 { width: 4px; height: 4px; left: 70%; top: 74%; animation-duration: 9.5s; animation-delay: -6s; }
+.m6 { width: 6px; height: 6px; left: 84%; top: 80%; animation-duration: 13s; animation-delay: -4s; }
+.m7 { width: 3px; height: 3px; left: 18%; top: 52%; animation-duration: 10.5s; animation-delay: -7s; }
+.m8 { width: 5px; height: 5px; left: 88%; top: 48%; animation-duration: 11.5s; animation-delay: -1s; }
+
 #overlay-title h1 {
+  position: relative;
+  z-index: 2;
   font-size: clamp(38px, 7vw, 82px);
   font-weight: 800;
   letter-spacing: 0.18em;
   margin-bottom: 36px;
   color: #f6e7c8;
   text-shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
+  animation: titleRise 0.8s ease-out both, titleFloat 4.5s ease-in-out 0.8s infinite;
 }
 
 #btn-next-page {
+  position: relative;
+  z-index: 2;
+  overflow: hidden;
   background: linear-gradient(180deg, #e0b97e, #b87b38);
   color: #21140b;
   font-size: 16px;
   padding: 14px 40px;
   box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
+  animation: btnRise 0.9s ease-out 0.15s both;
+}
+
+#btn-next-page::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -75%;
+  width: 50%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 246, 229, 0.42), transparent);
+  transform: skewX(-20deg);
+  animation: btnSheen 4.2s ease-in-out infinite;
 }
 
 #btn-next-page:hover {
   transform: translateY(-2px);
   filter: brightness(1.06);
+}
+
+@keyframes floatMote {
+  0%   { transform: translate(0, 0) scale(0.8); opacity: 0; }
+  20%  { opacity: 0.75; }
+  80%  { opacity: 0.55; }
+  100% { transform: translate(90px, -240px) scale(1.1); opacity: 0; }
+}
+
+@keyframes driftBreeze {
+  from { transform: translateX(-4%) scaleY(0.95); opacity: 0.65; }
+  to   { transform: translateX(4%) scaleY(1.05); opacity: 1; }
+}
+
+@keyframes titleRise {
+  from { opacity: 0; transform: translateY(18px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes titleFloat {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-6px); }
+}
+
+@keyframes btnRise {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes btnSheen {
+  0%, 60% { left: -75%; }
+  100%    { left: 135%; }
 }
 
 .glyph-crest {
