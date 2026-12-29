@@ -44,37 +44,44 @@
     {
       roman: 'II',
       name: 'Twin Obelisk Court',
-      goalEtches: 7,
-      windMax: 235,
-      windPeriod: 8.2,
+      goalEtches: 9,
+      windMax: 310,
+      windPeriod: 5.2,
       playerStart: { x: 640, y: 575 },
       platforms: [
         { x: 0, y: 640, w: 1280, h: 80, kind: 'floor' },
-        { x: 70, y: 500, w: 340, h: 24, kind: 'ledge' },
-        { x: 870, y: 500, w: 340, h: 24, kind: 'ledge' },
-        { x: 460, y: 390, w: 360, h: 24, kind: 'ledge' },
-        { x: 140, y: 280, w: 280, h: 24, kind: 'ledge' },
-        { x: 860, y: 280, w: 280, h: 24, kind: 'ledge' },
+        { x: 60, y: 505, w: 360, h: 24, kind: 'ledge' },
+        { x: 860, y: 505, w: 360, h: 24, kind: 'ledge' },
+        { x: 440, y: 375, w: 400, h: 24, kind: 'ledge' },
+        { x: 140, y: 270, w: 260, h: 24, kind: 'ledge' },
+        { x: 880, y: 270, w: 260, h: 24, kind: 'ledge' },
       ],
       pillars: [
-        { x: 440, y: 455, w: 36, h: 185 },
-        { x: 804, y: 455, w: 36, h: 185 },
-        { x: 622, y: 235, w: 36, h: 155 }
+        { x: 435, y: 455, w: 36, h: 185 },
+        { x: 809, y: 455, w: 36, h: 185 },
+        { x: 622, y: 220, w: 36, h: 155 }
       ],
       kilns: [
         {
           id: 0,
-          x: 240, y: 395, w: 180, h: 105,
-          targetMin: 40, targetMax: 68, heat: 54,
-          railY: 480, railX1: 90, railX2: 390,
-          nodes: [0, 2, 1, 2]
+          x: 240, y: 400, w: 195, h: 105,
+          targetMin: 42, targetMax: 66, heat: 54,
+          railY: 485, railX1: 80, railX2: 400,
+          nodes: [0, 2, 1, 0, 2]
         },
         {
           id: 1,
-          x: 1040, y: 395, w: 180, h: 105,
-          targetMin: 40, targetMax: 68, heat: 50,
-          railY: 480, railX1: 890, railX2: 1190,
-          nodes: [1, 0, 2, 0]
+          x: 1040, y: 400, w: 195, h: 105,
+          targetMin: 42, targetMax: 66, heat: 52,
+          railY: 485, railX1: 880, railX2: 1200,
+          nodes: [1, 0, 2, 1, 0]
+        },
+        {
+          id: 2,
+          x: 640, y: 270, w: 205, h: 105,
+          targetMin: 40, targetMax: 65, heat: 58,
+          railY: 355, railX1: 470, railX2: 810,
+          nodes: [2, 1, 0, 2]
         }
       ]
     }
