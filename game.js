@@ -1021,35 +1021,59 @@
   }
 
   function drawBackdrop() {
-    // Warm sandstone sky gradient
+    // Twilight Starlight sky gradient
     const sky = ctx.createLinearGradient(0, 0, 0, WORLD_H);
-    sky.addColorStop(0, '#4f2f21');
-    sky.addColorStop(0.28, '#9b5c34');
-    sky.addColorStop(0.68, '#d99f5e');
-    sky.addColorStop(1, '#ecc78f');
+    sky.addColorStop(0, '#090d20');
+    sky.addColorStop(0.38, '#172247');
+    sky.addColorStop(0.75, '#2f345d');
+    sky.addColorStop(1, '#5d4758');
     ctx.fillStyle = sky;
     ctx.fillRect(0, 0, WORLD_W, WORLD_H);
 
-    // Desert sun disk
-    const sunGrad = ctx.createRadialGradient(640, 175, 18, 640, 175, 185);
-    sunGrad.addColorStop(0, 'rgba(255, 245, 210, 0.95)');
-    sunGrad.addColorStop(0.35, 'rgba(245, 182, 84, 0.45)');
-    sunGrad.addColorStop(1, 'rgba(245, 182, 84, 0)');
-    ctx.fillStyle = sunGrad;
+    // Twinkling stars
+    for (let i = 0; i < 42; i++) {
+      const sx = ((i * 197 + 43) % WORLD_W);
+      const sy = ((i * 89 + 19) % 340);
+      const twinkle = 0.35 + 0.55 * Math.sin(time * 2.2 + i);
+      ctx.fillStyle = `rgba(255, 246, 220, ${twinkle.toFixed(2)})`;
+      ctx.beginPath();
+      ctx.arc(sx, sy, (i % 3 === 0) ? 1.8 : 1.1, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Crescent moonlight glow
+    const moonGrad = ctx.createRadialGradient(640, 150, 16, 640, 150, 190);
+    moonGrad.addColorStop(0, 'rgba(255, 244, 214, 0.9)');
+    moonGrad.addColorStop(0.32, 'rgba(180, 200, 255, 0.32)');
+    moonGrad.addColorStop(1, 'rgba(120, 150, 240, 0)');
+    ctx.fillStyle = moonGrad;
     ctx.beginPath();
-    ctx.arc(640, 175, 185, 0, Math.PI * 2);
+    ctx.arc(640, 150, 190, 0, Math.PI * 2);
     ctx.fill();
 
-    // Distant monolith silhouettes
-    ctx.fillStyle = 'rgba(74, 42, 26, 0.34)';
+    // Distant twilight monolith silhouettes
+    ctx.fillStyle = 'rgba(14, 18, 38, 0.62)';
     ctx.fillRect(90, 210, 95, 430);
     ctx.beginPath(); ctx.moveTo(90, 210); ctx.lineTo(137.5, 155); ctx.lineTo(185, 210); ctx.fill();
 
     ctx.fillRect(1080, 190, 110, 450);
     ctx.beginPath(); ctx.moveTo(1080, 190); ctx.lineTo(1135, 130); ctx.lineTo(1190, 190); ctx.fill();
 
+    // Glowing hanging sandstone lanterns
+    [137, 1135, 310, 970].forEach((lx, i) => {
+      const ly = i < 2 ? 255 : 190 + (i % 2) * 35;
+      const lg = ctx.createRadialGradient(lx, ly, 2, lx, ly, 42);
+      lg.addColorStop(0, 'rgba(255, 206, 110, 0.95)');
+      lg.addColorStop(0.35, 'rgba(245, 166, 35, 0.38)');
+      lg.addColorStop(1, 'rgba(245, 166, 35, 0)');
+      ctx.fillStyle = lg;
+      ctx.beginPath();
+      ctx.arc(lx, ly, 42, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
     // Distant dune band
-    ctx.fillStyle = 'rgba(130, 74, 40, 0.25)';
+    ctx.fillStyle = 'rgba(26, 22, 42, 0.55)';
     ctx.beginPath();
     ctx.moveTo(0, 560);
     ctx.quadraticCurveTo(320, 480, 640, 545);
