@@ -681,6 +681,21 @@
     updateHUD();
   }
 
+  // One-button action: jump + etch nearest node if in range
+  function oneButtonAction() {
+    if (mode !== 'playing' || !player) return;
+    player.jumpBuf = 0.14;
+    if (findNearestNode()) {
+      doEtch();
+    }
+  }
+
+  canvas.addEventListener('pointerdown', (e) => {
+    if (mode !== 'playing') return;
+    e.preventDefault();
+    oneButtonAction();
+  });
+
   // --- Input Handling ---
   window.addEventListener('keydown', (e) => {
     if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) {
@@ -697,7 +712,9 @@
       loadLevel(levelIdx, false);
     }
     if (mode === 'playing' && !wasDown) {
-      if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
+      if (e.code === 'Space') {
+        oneButtonAction();
+      } else if (e.code === 'ArrowUp' || e.code === 'KeyW') {
         player.jumpBuf = 0.14;
       }
       if (e.code === 'KeyE' || e.code === 'KeyJ') doEtch();
@@ -888,8 +905,12 @@
 
     const moveLeft = keys['KeyA'] || keys['ArrowLeft'] || touch.left;
     const moveRight = keys['KeyD'] || keys['ArrowRight'] || touch.right;
-    const moveInput = (moveRight ? 1 : 0) - (moveLeft ? 1 : 0);
-    if (moveInput !== 0) player.facing = moveInput;
+    const manualInput = (moveRight ? 1 : 0) - (moveLeft ? 1 : 0);
+    // Auto-platformer: patrol smoothly back and forth unless manually overridden
+    if (player.x <= 24) player.facing = 1;
+    if (player.x + player.w >= WORLD_W - 24) player.facing = -1;
+    const moveInput = manualInput !== 0 ? manualInput : player.facing * 0.72;
+    if (manualInput !== 0) player.facing = manualInput;
 
     const maxSpeed = 320;
     const accel = player.grounded ? 2100 : 1400;
