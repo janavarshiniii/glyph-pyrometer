@@ -37,6 +37,10 @@
           <span class="hud-label">CORES</span>
           <span id="hud-cores" class="hud-value">♥♥♥</span>
         </div>
+        <button id="btn-home" class="icon-btn" aria-label="Home" title="Home">⌂</button>
+        <button id="btn-levels" class="icon-btn" aria-label="Levels" title="Levels">☰</button>
+        <button id="btn-howto" class="icon-btn" aria-label="How to Play" title="How to Play">?</button>
+        <button id="btn-settings" class="icon-btn" aria-label="Settings" title="Settings">⚙</button>
         <button id="btn-mute" class="icon-btn" aria-label="Toggle Audio" title="Mute / Unmute (M)">🔊</button>
         <button id="btn-restart" class="icon-btn" aria-label="Restart Court" title="Restart Court (R)">↻</button>
       </div>
@@ -67,6 +71,51 @@
         <button id="btn-start" class="primary-btn">Enter Stage I</button>
         <button id="btn-start-l2" class="primary-btn secondary-btn" disabled>🔒 Stage II</button>
         <button id="btn-start-l3" class="primary-btn secondary-btn" disabled>🔒 Stage III</button>
+        <div class="title-links">
+          <button id="btn-title-howto" class="link-btn">How to Play</button>
+          <button id="btn-title-levels" class="link-btn">Levels</button>
+          <button id="btn-title-settings" class="link-btn">Settings</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- How to Play Modal -->
+    <div id="overlay-howto" class="overlay hidden">
+      <div class="panel modal-panel">
+        <h2>HOW TO PLAY</h2>
+        <ul class="howto-list">
+          <li><strong>Move & Jump:</strong> Use <kbd>A</kbd>/<kbd>D</kbd> or <kbd>←</kbd>/<kbd>→</kbd> to run, <kbd>W</kbd>/<kbd>↑</kbd>/<kbd>Space</kbd> to jump.</li>
+          <li><strong>Etch Node (<kbd>E</kbd>/<kbd>J</kbd>):</strong> Cycle the nearest glyph node to match the kiln's target color (◈ Solar, ⬡ Vellum, △ Cinnabar).</li>
+          <li><strong>Move Rail (<kbd>Q</kbd>/<kbd>K</kbd>):</strong> On multi-rail stages, swap/move the nearest node to the next kiln rail.</li>
+          <li><strong>Unique Charges:</strong> Never let two identically charged nodes touch on the same rail—in Stage III, duplicates anywhere on the rail overload it!</li>
+          <li><strong>Shelter from Wind:</strong> Stand downwind behind sandstone monolith pillars to block eroding desert gusts.</li>
+        </ul>
+        <button id="btn-close-howto" class="primary-btn">Got It</button>
+      </div>
+    </div>
+
+    <!-- Levels Modal -->
+    <div id="overlay-levels" class="overlay hidden">
+      <div class="panel modal-panel">
+        <h2>SELECT STAGE</h2>
+        <div class="level-list">
+          <button id="pick-l1" class="level-card"><strong>Stage I</strong><span>Sunlit Forecourt · Basic Matching</span></button>
+          <button id="pick-l2" class="level-card" disabled><strong>Stage II</strong><span>🔒 Twin Obelisk Court · Rail Positioning</span></button>
+          <button id="pick-l3" class="level-card" disabled><strong>Stage III</strong><span>🔒 High Kiln Sanctum · Multi-Node</span></button>
+        </div>
+        <button id="btn-close-levels" class="primary-btn secondary-btn">Close</button>
+      </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="overlay-settings" class="overlay hidden">
+      <div class="panel modal-panel">
+        <h2>SETTINGS</h2>
+        <div class="settings-list">
+          <button id="btn-settings-audio" class="level-card"><strong>Audio</strong><span id="settings-audio-state">On</span></button>
+          <button id="btn-settings-reset" class="level-card danger-card"><strong>Reset Progress</strong><span>Lock Stages II & III</span></button>
+        </div>
+        <button id="btn-close-settings" class="primary-btn secondary-btn">Close</button>
       </div>
     </div>
 

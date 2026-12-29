@@ -213,6 +213,9 @@
   const overlayTitle = document.getElementById('overlay-title');
   const overlayClear = document.getElementById('overlay-clear');
   const overlayFail = document.getElementById('overlay-fail');
+  const overlayHowto = document.getElementById('overlay-howto');
+  const overlayLevels = document.getElementById('overlay-levels');
+  const overlaySettings = document.getElementById('overlay-settings');
 
   const hudLevel = document.getElementById('hud-level');
   const hudEtched = document.getElementById('hud-etched');
@@ -226,8 +229,16 @@
   const btnStartL3 = document.getElementById('btn-start-l3');
   const btnNext = document.getElementById('btn-next');
   const btnRetry = document.getElementById('btn-retry');
+  const btnHome = document.getElementById('btn-home');
+  const btnLevels = document.getElementById('btn-levels');
+  const btnHowto = document.getElementById('btn-howto');
+  const btnSettings = document.getElementById('btn-settings');
   const btnMute = document.getElementById('btn-mute');
   const btnRestart = document.getElementById('btn-restart');
+
+  const pickL1 = document.getElementById('pick-l1');
+  const pickL2 = document.getElementById('pick-l2');
+  const pickL3 = document.getElementById('pick-l3');
 
   let level2Unlocked = localStorage.getItem('glyph_pyrometer_l2_unlocked') === '1';
   let level3Unlocked = localStorage.getItem('glyph_pyrometer_l3_unlocked') === '1';
@@ -240,6 +251,18 @@
     if (btnStartL3) {
       btnStartL3.disabled = !level3Unlocked;
       btnStartL3.textContent = level3Unlocked ? 'Stage III' : '🔒 Stage III';
+    }
+    if (pickL2) {
+      pickL2.disabled = !level2Unlocked;
+      pickL2.querySelector('span').textContent = level2Unlocked
+        ? 'Twin Obelisk Court · Rail Positioning'
+        : '🔒 Twin Obelisk Court · Rail Positioning';
+    }
+    if (pickL3) {
+      pickL3.disabled = !level3Unlocked;
+      pickL3.querySelector('span').textContent = level3Unlocked
+        ? 'High Kiln Sanctum · Multi-Node'
+        : '🔒 High Kiln Sanctum · Multi-Node';
     }
   }
   syncUnlockUI();
@@ -724,6 +747,64 @@
   btnMute.addEventListener('click', () => {
     sfx.muted = !sfx.muted;
     btnMute.textContent = sfx.muted ? '🔇' : '🔊';
+    const stateEl = document.getElementById('settings-audio-state');
+    if (stateEl) stateEl.textContent = sfx.muted ? 'Muted' : 'On';
+  });
+
+  function closeModals() {
+    overlayHowto?.classList.add('hidden');
+    overlayLevels?.classList.add('hidden');
+    overlaySettings?.classList.add('hidden');
+  }
+
+  function goHome() {
+    closeModals();
+    mode = 'title';
+    overlayClear.classList.add('hidden');
+    overlayFail.classList.add('hidden');
+    overlayTitle.classList.remove('hidden');
+    hud.classList.add('hidden');
+    controlsBar.classList.add('hidden');
+    touchControls.classList.add('hidden');
+  }
+
+  function launchStage(idx) {
+    sfx.ensure();
+    closeModals();
+    loadLevel(idx, false);
+    mode = 'playing';
+    overlayTitle.classList.add('hidden');
+    overlayClear.classList.add('hidden');
+    overlayFail.classList.add('hidden');
+    hud.classList.remove('hidden');
+    controlsBar.classList.remove('hidden');
+    touchControls.classList.remove('hidden');
+  }
+
+  btnHome?.addEventListener('click', goHome);
+  btnHowto?.addEventListener('click', () => { closeModals(); overlayHowto?.classList.remove('hidden'); });
+  document.getElementById('btn-title-howto')?.addEventListener('click', () => { closeModals(); overlayHowto?.classList.remove('hidden'); });
+  document.getElementById('btn-close-howto')?.addEventListener('click', closeModals);
+
+  btnLevels?.addEventListener('click', () => { closeModals(); syncUnlockUI(); overlayLevels?.classList.remove('hidden'); });
+  document.getElementById('btn-title-levels')?.addEventListener('click', () => { closeModals(); syncUnlockUI(); overlayLevels?.classList.remove('hidden'); });
+  document.getElementById('btn-close-levels')?.addEventListener('click', closeModals);
+  pickL1?.addEventListener('click', () => launchStage(0));
+  pickL2?.addEventListener('click', () => { if (level2Unlocked) launchStage(1); });
+  pickL3?.addEventListener('click', () => { if (level3Unlocked) launchStage(2); });
+
+  btnSettings?.addEventListener('click', () => { closeModals(); overlaySettings?.classList.remove('hidden'); });
+  document.getElementById('btn-title-settings')?.addEventListener('click', () => { closeModals(); overlaySettings?.classList.remove('hidden'); });
+  document.getElementById('btn-close-settings')?.addEventListener('click', closeModals);
+  document.getElementById('btn-settings-audio')?.addEventListener('click', () => btnMute.click());
+  document.getElementById('btn-settings-reset')?.addEventListener('click', () => {
+    level2Unlocked = false;
+    level3Unlocked = false;
+    localStorage.removeItem('glyph_pyrometer_l2_unlocked');
+    localStorage.removeItem('glyph_pyrometer_l3_unlocked');
+    syncUnlockUI();
+    closeModals();
+    goHome();
   });
 
   // Touch buttons
