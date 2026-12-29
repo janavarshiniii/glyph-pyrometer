@@ -1,0 +1,1080 @@
+(() => {
+  'use strict';
+
+  // Logical coordinate system (scales cleanly to any viewport)
+  const WORLD_W = 1280;
+  const WORLD_H = 720;
+
+  // Glyph charge types (distinct shape + color for readability)
+  const CHARGES = [
+    { id: 0, name: 'Solar',    glyph: '◈', color: '#f5a623', dark: '#8f5500', glow: 'rgba(245, 166, 35, 0.55)' },
+    { id: 1, name: 'Vellum',   glyph: '⬡', color: '#2dc4b6', dark: '#0c5c55', glow: 'rgba(45, 196, 182, 0.55)' },
+    { id: 2, name: 'Cinnabar', glyph: '△', color: '#e05a3a', dark: '#6e1e0c', glow: 'rgba(224, 90, 58, 0.55)' }
+  ];
+
+  // Handcrafted Sandstone Monolith Courts
+  const LEVELS = [
+    {
+      roman: 'I',
+      name: 'Sunlit Forecourt',
+      goalEtches: 5,
+      windMax: 185,
+      windPeriod: 9.5,
+      playerStart: { x: 140, y: 580 },
+      platforms: [
+        { x: 0, y: 640, w: 1280, h: 80, kind: 'floor' },
+        { x: 110, y: 490, w: 230, h: 24, kind: 'ledge' },
+        { x: 420, y: 420, w: 440, h: 24, kind: 'ledge' },
+        { x: 940, y: 490, w: 230, h: 24, kind: 'ledge' },
+        { x: 250, y: 295, w: 240, h: 24, kind: 'ledge' },
+        { x: 790, y: 295, w: 240, h: 24, kind: 'ledge' },
+      ],
+      pillars: [
+        { x: 375, y: 460, w: 34, h: 180 },
+        { x: 871, y: 460, w: 34, h: 180 }
+      ],
+      kilns: [
+        {
+          id: 0,
+          x: 640, y: 315, w: 190, h: 105,
+          targetMin: 38, targetMax: 68, heat: 52,
+          railY: 400, railX1: 455, railX2: 825,
+          nodes: [0, 1, 2, 0] // never start with adjacent identical
+        },
+        {
+          id: 1,
+          x: 1120, y: 535, w: 130, h: 105,
+          targetMin: 35, targetMax: 65, heat: 48,
+          railY: 620, railX1: 950, railX2: 1190,
+          nodes: [1, 2, 0]
+        }
+      ]
+    },
+    {
+      roman: 'II',
+      name: 'Twin Obelisk Court',
+      goalEtches: 7,
+      windMax: 235,
+      windPeriod: 8.2,
+      playerStart: { x: 640, y: 575 },
+      platforms: [
+        { x: 0, y: 640, w: 1280, h: 80, kind: 'floor' },
+        { x: 70, y: 500, w: 340, h: 24, kind: 'ledge' },
+        { x: 870, y: 500, w: 340, h: 24, kind: 'ledge' },
+        { x: 460, y: 390, w: 360, h: 24, kind: 'ledge' },
+        { x: 140, y: 280, w: 280, h: 24, kind: 'ledge' },
+        { x: 860, y: 280, w: 280, h: 24, kind: 'ledge' },
+      ],
+      pillars: [
+        { x: 440, y: 455, w: 36, h: 185 },
+        { x: 804, y: 455, w: 36, h: 185 },
+        { x: 622, y: 235, w: 36, h: 155 }
+      ],
+      kilns: [
+        {
+          id: 0,
+          x: 240, y: 395, w: 180, h: 105,
+          targetMin: 40, targetMax: 68, heat: 54,
+          railY: 480, railX1: 90, railX2: 390,
+          nodes: [0, 2, 1, 2]
+        },
+        {
+          id: 1,
+          x: 1040, y: 395, w: 180, h: 105,
+          targetMin: 40, targetMax: 68, heat: 50,
+          railY: 480, railX1: 890, railX2: 1190,
+          nodes: [1, 0, 2, 0]
+        }
+      ]
+    },
+    {
+      roman: 'III',
+      name: 'High Kiln Sanctum',
+      goalEtches: 9,
+      windMax: 275,
+      windPeriod: 7.0,
+      playerStart: { x: 120, y: 575 },
+      platforms: [
+        { x: 0, y: 640, w: 1280, h: 80, kind: 'floor' },
+        { x: 80, y: 505, w: 300, h: 24, kind: 'ledge' },
+        { x: 490, y: 490, w: 300, h: 24, kind: 'ledge' },
+        { x: 900, y: 505, w: 300, h: 24, kind: 'ledge' },
+        { x: 250, y: 360, w: 300, h: 24, kind: 'ledge' },
+        { x: 730, y: 360, w: 300, h: 24, kind: 'ledge' },
+        { x: 460, y: 230, w: 360, h: 24, kind: 'ledge' },
+      ],
+      pillars: [
+        { x: 410, y: 455, w: 32, h: 185 },
+        { x: 838, y: 455, w: 32, h: 185 },
+        { x: 624, y: 310, w: 32, h: 180 }
+      ],
+      kilns: [
+        {
+          id: 0,
+          x: 400, y: 255, w: 165, h: 105,
+          targetMin: 42, targetMax: 68, heat: 55,
+          railY: 340, railX1: 265, railX2: 535,
+          nodes: [0, 1, 2, 1]
+        },
+        {
+          id: 1,
+          x: 880, y: 255, w: 165, h: 105,
+          targetMin: 42, targetMax: 68, heat: 52,
+          railY: 340, railX1: 745, railX2: 1015,
+          nodes: [2, 0, 1, 0]
+        },
+        {
+          id: 2,
+          x: 640, y: 385, w: 185, h: 105,
+          targetMin: 38, targetMax: 66, heat: 58,
+          railY: 470, railX1: 505, railX2: 775,
+          nodes: [1, 2, 0, 2]
+        }
+      ]
+    }
+  ];
+
+  // --- Audio Engine (procedural Web Audio) ---
+  class SoundEngine {
+    constructor() {
+      this.ctx = null;
+      this.muted = false;
+    }
+    ensure() {
+      if (this.muted) return null;
+      if (!this.ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) this.ctx = new AC();
+      }
+      if (this.ctx && this.ctx.state === 'suspended') {
+        this.ctx.resume().catch(() => {});
+      }
+      return this.ctx;
+    }
+    tone(freq, dur, type = 'sine', vol = 0.08, slideTo = null) {
+      const ctx = this.ensure();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      if (slideTo !== null) osc.frequency.exponentialRampToValueAtTime(Math.max(20, slideTo), now + dur);
+      gain.gain.setValueAtTime(vol, now);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + dur);
+    }
+    jump() { this.tone(240, 0.13, 'triangle', 0.06, 460); }
+    land() { this.tone(110, 0.07, 'sine', 0.05, 65); }
+    etch() {
+      this.tone(520, 0.16, 'triangle', 0.08, 780);
+      setTimeout(() => this.tone(780, 0.18, 'sine', 0.06, 1040), 55);
+    }
+    shift() { this.tone(320, 0.1, 'sine', 0.06, 260); }
+    overload() {
+      this.tone(160, 0.28, 'sawtooth', 0.09, 68);
+      this.tone(220, 0.22, 'square', 0.04, 90);
+    }
+    win() {
+      [440, 554, 659, 880].forEach((f, i) =>
+        setTimeout(() => this.tone(f, 0.28, 'triangle', 0.08), i * 85)
+      );
+    }
+    fail() {
+      [260, 220, 175].forEach((f, i) =>
+        setTimeout(() => this.tone(f, 0.32, 'sawtooth', 0.07, f * 0.8), i * 110)
+      );
+    }
+  }
+
+  // --- DOM refs ---
+  const canvas = document.getElementById('game-canvas');
+  const ctx = canvas.getContext('2d');
+  const hud = document.getElementById('hud');
+  const controlsBar = document.getElementById('controls-bar');
+  const touchControls = document.getElementById('touch-controls');
+
+  const overlayTitle = document.getElementById('overlay-title');
+  const overlayClear = document.getElementById('overlay-clear');
+  const overlayFail = document.getElementById('overlay-fail');
+
+  const hudLevel = document.getElementById('hud-level');
+  const hudEtched = document.getElementById('hud-etched');
+  const hudScore = document.getElementById('hud-score');
+  const hudWindArrow = document.getElementById('hud-wind-arrow');
+  const hudWindFill = document.getElementById('hud-wind-fill');
+  const hudCores = document.getElementById('hud-cores');
+
+  const btnStart = document.getElementById('btn-start');
+  const btnNext = document.getElementById('btn-next');
+  const btnRetry = document.getElementById('btn-retry');
+  const btnMute = document.getElementById('btn-mute');
+  const btnRestart = document.getElementById('btn-restart');
+
+  const sfx = new SoundEngine();
+
+  // --- Game state ---
+  let mode = 'title'; // 'title' | 'playing' | 'clear' | 'fail'
+  let levelIdx = 0;
+  let level = null;
+  let score = 0;
+  let etchedCount = 0;
+  let cores = 3;
+  let time = 0;
+  let shake = 0;
+
+  let wind = 0;          // current wind force (-windMax .. +windMax)
+  let windTarget = 0;
+  let windTimer = 0;
+
+  let player = null;
+  let kilns = [];
+  let particles = [];
+  let dust = [];
+  let floatTexts = [];
+  let arcs = [];
+
+  // Input state
+  const keys = {};
+  const touch = { left: false, right: false, jump: false };
+
+  function resizeCanvas() {
+    canvas.width = WORLD_W;
+    canvas.height = WORLD_H;
+  }
+  resizeCanvas();
+
+  function spawnDustField() {
+    dust = [];
+    for (let i = 0; i < 65; i++) {
+      dust.push({
+        x: Math.random() * WORLD_W,
+        y: Math.random() * (WORLD_H - 80),
+        r: 1 + Math.random() * 2.2,
+        speed: 18 + Math.random() * 35,
+        alpha: 0.18 + Math.random() * 0.35
+      });
+    }
+  }
+
+  function addParticles(x, y, color, count = 14, speed = 150) {
+    for (let i = 0; i < count; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const sp = 30 + Math.random() * speed;
+      particles.push({
+        x, y,
+        vx: Math.cos(a) * sp,
+        vy: Math.sin(a) * sp - 40,
+        r: 2 + Math.random() * 3.5,
+        color,
+        life: 0.45 + Math.random() * 0.45,
+        maxLife: 0.9
+      });
+    }
+  }
+
+  function addFloatText(x, y, text, color = '#fff6e5') {
+    floatTexts.push({ x, y, text, color, life: 1.05 });
+  }
+
+  function loadLevel(idx, keepScore = false) {
+    levelIdx = idx;
+    const def = LEVELS[levelIdx];
+    level = def;
+    if (!keepScore) score = 0;
+    etchedCount = 0;
+    cores = 3;
+    time = 0;
+    shake = 0;
+    wind = 0;
+    windTarget = 0;
+    windTimer = 1.6;
+    particles = [];
+    floatTexts = [];
+    arcs = [];
+    spawnDustField();
+
+    player = {
+      x: def.playerStart.x,
+      y: def.playerStart.y,
+      w: 30,
+      h: 46,
+      vx: 0,
+      vy: 0,
+      facing: 1,
+      grounded: false,
+      coyote: 0,
+      jumpBuf: 0,
+      sheltered: false,
+      invuln: 0
+    };
+
+    kilns = def.kilns.map(k => ({
+      id: k.id,
+      x: k.x,
+      y: k.y,
+      w: k.w,
+      h: k.h,
+      targetMin: k.targetMin,
+      targetMax: k.targetMax,
+      heat: k.heat,
+      railY: k.railY,
+      railX1: k.railX1,
+      railX2: k.railX2,
+      nodes: k.nodes.map((charge, i) => ({
+        charge,
+        etched: false,
+        pulse: 0,
+        flash: 0,
+        idx: i
+      })),
+      cracks: 0,
+      overloadCd: 0
+    }));
+
+    updateHUD();
+  }
+
+  function startGame() {
+    sfx.ensure();
+    loadLevel(0, false);
+    mode = 'playing';
+    overlayTitle.classList.add('hidden');
+    overlayClear.classList.add('hidden');
+    overlayFail.classList.add('hidden');
+    hud.classList.remove('hidden');
+    controlsBar.classList.remove('hidden');
+    touchControls.classList.remove('hidden');
+  }
+
+  function nextCourt() {
+    sfx.ensure();
+    if (levelIdx + 1 < LEVELS.length) {
+      loadLevel(levelIdx + 1, true);
+      mode = 'playing';
+      overlayClear.classList.add('hidden');
+    } else {
+      loadLevel(0, false);
+      mode = 'playing';
+      overlayClear.classList.add('hidden');
+    }
+  }
+
+  function retryCourt() {
+    sfx.ensure();
+    loadLevel(levelIdx, false);
+    mode = 'playing';
+    overlayFail.classList.add('hidden');
+  }
+
+  function updateHUD() {
+    hudLevel.textContent = `${level.roman} / III`;
+    hudEtched.textContent = `${etchedCount} / ${level.goalEtches}`;
+    hudScore.textContent = `${score}`;
+    hudCores.textContent = '♥'.repeat(Math.max(0, cores)) + '♡'.repeat(Math.max(0, 3 - cores));
+
+    const wRatio = Math.min(1, Math.abs(wind) / level.windMax);
+    hudWindFill.style.width = `${Math.round(wRatio * 100)}%`;
+    if (Math.abs(wind) < 18) hudWindArrow.textContent = '·';
+    else hudWindArrow.textContent = wind > 0 ? '→' : '←';
+  }
+
+  function getNodeWorldPos(kiln, i) {
+    const n = kiln.nodes.length;
+    const span = kiln.railX2 - kiln.railX1;
+    const step = n > 1 ? span / (n - 1) : 0;
+    return {
+      x: kiln.railX1 + step * i,
+      y: kiln.railY
+    };
+  }
+
+  function findNearestNode() {
+    const px = player.x + player.w / 2;
+    const py = player.y + player.h / 2;
+    let best = null;
+    let bestDist = 78;
+    for (const k of kilns) {
+      for (let i = 0; i < k.nodes.length; i++) {
+        const p = getNodeWorldPos(k, i);
+        const d = Math.hypot(px - p.x, py - p.y);
+        if (d < bestDist) {
+          bestDist = d;
+          best = { kiln: k, index: i, pos: p };
+        }
+      }
+    }
+    return best;
+  }
+
+  function checkAdjacencyOverload(kiln) {
+    if (kiln.overloadCd > 0) return false;
+    for (let i = 0; i < kiln.nodes.length - 1; i++) {
+      if (kiln.nodes[i].charge === kiln.nodes[i + 1].charge) {
+        // Arc overload!
+        const p1 = getNodeWorldPos(kiln, i);
+        const p2 = getNodeWorldPos(kiln, i + 1);
+        arcs.push({ x1: p1.x, y1: p1.y, x2: p2.x, y2: p2.y, life: 0.48 });
+        kiln.overloadCd = 1.1;
+        kiln.heat = Math.min(100, kiln.heat + 26);
+        kiln.nodes[i].flash = 0.6;
+        kiln.nodes[i + 1].flash = 0.6;
+        shake = 12;
+        sfx.overload();
+        addParticles((p1.x + p2.x) / 2, p1.y, '#ff4757', 22, 220);
+        addFloatText((p1.x + p2.x) / 2, p1.y - 34, 'ARC OVERLOAD!', '#ff6b78');
+        damageCore('Identical charges collided on the same rail.');
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function damageCore(reason) {
+    if (player.invuln > 0) return;
+    cores -= 1;
+    player.invuln = 0.9;
+    shake = Math.max(shake, 14);
+    updateHUD();
+    if (cores <= 0) {
+      triggerFail('CORE MELTED', reason);
+    }
+  }
+
+  function triggerFail(title, desc) {
+    mode = 'fail';
+    sfx.fail();
+    document.getElementById('fail-title').textContent = title;
+    document.getElementById('fail-desc').textContent = desc;
+    document.getElementById('fail-score').textContent = `${score}`;
+    document.getElementById('fail-level').textContent = level.roman;
+    overlayFail.classList.remove('hidden');
+  }
+
+  function triggerClear() {
+    mode = 'clear';
+    sfx.win();
+    const isFinal = levelIdx + 1 >= LEVELS.length;
+    document.getElementById('clear-title').textContent = isFinal ? 'SANCTUM MASTERED' : 'COURT STABILIZED';
+    document.getElementById('clear-desc').textContent = isFinal
+      ? 'All three monolith courts etched, vented, and preserved against the desert gale.'
+      : `All kiln zones in ${level.name} regulated cleanly.`;
+    document.getElementById('clear-score').textContent = `${score}`;
+    document.getElementById('clear-cores').textContent = `${cores}`;
+    btnNext.textContent = isFinal ? 'Play Again' : 'Next Court';
+    overlayClear.classList.remove('hidden');
+  }
+
+  // Action: Etch / cycle the nearest node's charge
+  function doEtch() {
+    if (mode !== 'playing') return;
+    const hit = findNearestNode();
+    if (!hit) return;
+    const { kiln, index, pos } = hit;
+    const node = kiln.nodes[index];
+
+    // Pick next charge
+    const nextCharge = (node.charge + 1) % CHARGES.length;
+    node.charge = nextCharge;
+    node.pulse = 1;
+
+    // Check if this causes two identical charges to touch on the same rail
+    const overloaded = checkAdjacencyOverload(kiln);
+    if (!overloaded) {
+      // Safe etching regulates the kiln heat toward target midpoint & awards score
+      const mid = (kiln.targetMin + kiln.targetMax) / 2;
+      const diff = mid - kiln.heat;
+      kiln.heat += diff * 0.48;
+      // Add slight thermal energy based on charge
+      if (nextCharge === 0) kiln.heat += 3;
+      if (nextCharge === 1) kiln.heat -= 3;
+      kiln.heat = Math.max(10, Math.min(98, kiln.heat));
+
+      etchedCount += 1;
+      const inBand = kiln.heat >= kiln.targetMin && kiln.heat <= kiln.targetMax;
+      const pts = inBand ? 150 : 90;
+      score += pts;
+      sfx.etch();
+      addParticles(pos.x, pos.y, CHARGES[nextCharge].color, 18, 170);
+      addFloatText(pos.x, pos.y - 30, inBand ? `ETCHED +${pts}` : `TUNED +${pts}`, CHARGES[nextCharge].color);
+
+      if (etchedCount >= level.goalEtches) {
+        score += cores * 200;
+        updateHUD();
+        triggerClear();
+        return;
+      }
+    }
+    updateHUD();
+  }
+
+  // Action: Shift rail order right (rotates nodes along the bronze rail)
+  function doShift() {
+    if (mode !== 'playing') return;
+    const hit = findNearestNode();
+    if (!hit) return;
+    const { kiln, pos } = hit;
+    const last = kiln.nodes.pop();
+    kiln.nodes.unshift(last);
+    kiln.nodes.forEach(n => { n.pulse = 0.7; });
+    sfx.shift();
+    // Shifting safely vents excess heat
+    const mid = (kiln.targetMin + kiln.targetMax) / 2;
+    kiln.heat += (mid - kiln.heat) * 0.35;
+    addParticles(pos.x, pos.y, '#e0b97e', 12, 110);
+    addFloatText(pos.x, pos.y - 28, 'RAIL SHIFTED', '#f6e7c8');
+    checkAdjacencyOverload(kiln);
+    updateHUD();
+  }
+
+  // --- Input Handling ---
+  window.addEventListener('keydown', (e) => {
+    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) {
+      e.preventDefault();
+    }
+    const wasDown = !!keys[e.code];
+    keys[e.code] = true;
+
+    if (e.code === 'KeyM') {
+      sfx.muted = !sfx.muted;
+      btnMute.textContent = sfx.muted ? '🔇' : '🔊';
+    }
+    if (e.code === 'KeyR' && mode === 'playing') {
+      loadLevel(levelIdx, false);
+    }
+    if (mode === 'playing' && !wasDown) {
+      if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
+        player.jumpBuf = 0.14;
+      }
+      if (e.code === 'KeyE' || e.code === 'KeyJ') doEtch();
+      if (e.code === 'KeyQ' || e.code === 'KeyK') doShift();
+    }
+  });
+
+  window.addEventListener('keyup', (e) => {
+    keys[e.code] = false;
+    // Variable jump height cut
+    if ((e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') && player && player.vy < -220) {
+      player.vy *= 0.55;
+    }
+  });
+
+  // Buttons
+  btnStart.addEventListener('click', startGame);
+  btnNext.addEventListener('click', nextCourt);
+  btnRetry.addEventListener('click', retryCourt);
+  btnRestart.addEventListener('click', () => {
+    if (mode === 'playing' || mode === 'fail') loadLevel(levelIdx, false);
+  });
+  btnMute.addEventListener('click', () => {
+    sfx.muted = !sfx.muted;
+    btnMute.textContent = sfx.muted ? '🔇' : '🔊';
+  });
+
+  // Touch buttons
+  const bindHold = (id, key) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener('pointerdown', (e) => { e.preventDefault(); touch[key] = true; });
+    el.addEventListener('pointerup', () => { touch[key] = false; });
+    el.addEventListener('pointercancel', () => { touch[key] = false; });
+  };
+  bindHold('t-left', 'left');
+  bindHold('t-right', 'right');
+  document.getElementById('t-jump')?.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    if (player && mode === 'playing') player.jumpBuf = 0.14;
+  });
+  document.getElementById('t-etch')?.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    doEtch();
+  });
+  document.getElementById('t-shift')?.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    doShift();
+  });
+
+  // --- Update Loop ---
+  let lastTs = 0;
+  function step(ts) {
+    const rawDt = (ts - lastTs) / 1000;
+    lastTs = ts;
+    const dt = Math.min(0.05, Math.max(0.001, rawDt || 0.016));
+
+    update(dt);
+    render();
+    requestAnimationFrame(step);
+  }
+
+  function update(dt) {
+    time += dt;
+    if (shake > 0) shake = Math.max(0, shake - dt * 28);
+
+    // Update dust particles regardless of mode for living desert backdrop
+    const dustWind = mode === 'playing' ? wind : 48;
+    for (const d of dust) {
+      d.x += (d.speed + dustWind * 1.45) * dt;
+      d.y += Math.sin(time * 1.8 + d.x * 0.01) * 8 * dt;
+      if (d.x > WORLD_W + 10) d.x = -10;
+      if (d.x < -10) d.x = WORLD_W + 10;
+    }
+
+    if (mode !== 'playing') return;
+
+    // --- Eroding Desert Wind Cycle ---
+    windTimer -= dt;
+    if (windTimer <= 0) {
+      const dir = Math.random() < 0.5 ? -1 : 1;
+      const strength = 0.45 + Math.random() * 0.55;
+      windTarget = dir * level.windMax * strength;
+      windTimer = level.windPeriod * (0.65 + Math.random() * 0.45);
+    }
+    wind += (windTarget - wind) * dt * 1.15;
+
+    // --- Player Physics ---
+    if (player.invuln > 0) player.invuln -= dt;
+
+    // Check shelter behind sandstone monolith pillars
+    player.sheltered = false;
+    const px = player.x + player.w / 2;
+    const py = player.y + player.h / 2;
+    for (const pil of level.pillars) {
+      if (py > pil.y && py < pil.y + pil.h) {
+        if (wind > 20 && px > pil.x + pil.w && px < pil.x + pil.w + 95) player.sheltered = true;
+        if (wind < -20 && px < pil.x && px > pil.x - 95) player.sheltered = true;
+      }
+    }
+
+    const moveLeft = keys['KeyA'] || keys['ArrowLeft'] || touch.left;
+    const moveRight = keys['KeyD'] || keys['ArrowRight'] || touch.right;
+    const moveInput = (moveRight ? 1 : 0) - (moveLeft ? 1 : 0);
+    if (moveInput !== 0) player.facing = moveInput;
+
+    const maxSpeed = 320;
+    const accel = player.grounded ? 2100 : 1400;
+    const drag = player.grounded ? 1500 : 450;
+
+    if (moveInput !== 0) {
+      player.vx += moveInput * accel * dt;
+    } else {
+      if (Math.abs(player.vx) <= drag * dt) player.vx = 0;
+      else player.vx -= Math.sign(player.vx) * drag * dt;
+    }
+
+    // Apply wind push if unsheltered
+    const windEffect = player.sheltered ? 0 : wind * 0.55;
+    player.vx += windEffect * dt;
+    player.vx = Math.max(-maxSpeed, Math.min(maxSpeed, player.vx));
+
+    // Coyote time & jump buffer
+    if (player.grounded) player.coyote = 0.12;
+    else player.coyote = Math.max(0, player.coyote - dt);
+    if (player.jumpBuf > 0) player.jumpBuf -= dt;
+
+    if (player.jumpBuf > 0 && player.coyote > 0) {
+      player.vy = -610;
+      player.grounded = false;
+      player.coyote = 0;
+      player.jumpBuf = 0;
+      sfx.jump();
+      addParticles(player.x + player.w / 2, player.y + player.h, '#e0b97e', 6, 80);
+    }
+
+    // Gravity
+    player.vy += 1480 * dt;
+    player.vy = Math.min(900, player.vy);
+
+    // Move X & clamp bounds
+    player.x += player.vx * dt;
+    if (player.x < 10) { player.x = 10; player.vx = 0; }
+    if (player.x + player.w > WORLD_W - 10) { player.x = WORLD_W - 10 - player.w; player.vx = 0; }
+
+    // Move Y & platform collisions (one-way ledges except floor)
+    const prevBottom = player.y + player.h;
+    const wasGrounded = player.grounded;
+    player.y += player.vy * dt;
+    player.grounded = false;
+
+    for (const pl of level.platforms) {
+      const overlapsX = player.x + player.w > pl.x + 2 && player.x < pl.x + pl.w - 2;
+      if (!overlapsX) continue;
+      if (player.vy >= 0 && prevBottom <= pl.y + 12 && player.y + player.h >= pl.y) {
+        player.y = pl.y - player.h;
+        player.vy = 0;
+        player.grounded = true;
+        if (!wasGrounded) sfx.land();
+      }
+    }
+
+    // --- Kiln Zones Thermal Simulation ---
+    for (const k of kilns) {
+      if (k.overloadCd > 0) k.overloadCd -= dt;
+      // Wind fans kiln heat upward slightly when blowing strongly
+      const fanHeat = Math.abs(wind) > 100 ? (Math.abs(wind) - 100) * 0.032 : 0;
+      k.heat += (1.85 + fanHeat) * dt;
+      k.heat = Math.max(0, Math.min(100, k.heat));
+
+      if (k.heat >= 96) {
+        k.heat = 62;
+        k.cracks += 1;
+        addParticles(k.x, k.y + 42, '#ff4757', 24, 210);
+        addFloatText(k.x, k.y - 14, 'CORE CRACKED!', '#ff6b78');
+        sfx.overload();
+        damageCore('A kiln zone overheated and melted its fragile core.');
+      }
+
+      for (const n of k.nodes) {
+        if (n.pulse > 0) n.pulse = Math.max(0, n.pulse - dt * 2.5);
+        if (n.flash > 0) n.flash = Math.max(0, n.flash - dt * 2);
+      }
+    }
+
+    // Particles
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.vy += 260 * dt;
+      p.life -= dt;
+      if (p.life <= 0) particles.splice(i, 1);
+    }
+
+    // Float texts
+    for (let i = floatTexts.length - 1; i >= 0; i--) {
+      const f = floatTexts[i];
+      f.y -= 42 * dt;
+      f.life -= dt;
+      if (f.life <= 0) floatTexts.splice(i, 1);
+    }
+
+    // Electric arcs
+    for (let i = arcs.length - 1; i >= 0; i--) {
+      arcs[i].life -= dt;
+      if (arcs[i].life <= 0) arcs.splice(i, 1);
+    }
+
+    updateHUD();
+  }
+
+  // --- Rendering ---
+  function render() {
+    ctx.save();
+    if (shake > 0) {
+      ctx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
+    }
+
+    drawBackdrop();
+    if (level) {
+      drawPillars();
+      drawPlatforms();
+      drawKilns();
+      drawArcs();
+      drawPlayer();
+    }
+    drawDust();
+    drawParticles();
+    drawFloatTexts();
+
+    ctx.restore();
+  }
+
+  function drawBackdrop() {
+    // Warm sandstone sky gradient
+    const sky = ctx.createLinearGradient(0, 0, 0, WORLD_H);
+    sky.addColorStop(0, '#4f2f21');
+    sky.addColorStop(0.28, '#9b5c34');
+    sky.addColorStop(0.68, '#d99f5e');
+    sky.addColorStop(1, '#ecc78f');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+
+    // Desert sun disk
+    const sunGrad = ctx.createRadialGradient(640, 175, 18, 640, 175, 185);
+    sunGrad.addColorStop(0, 'rgba(255, 245, 210, 0.95)');
+    sunGrad.addColorStop(0.35, 'rgba(245, 182, 84, 0.45)');
+    sunGrad.addColorStop(1, 'rgba(245, 182, 84, 0)');
+    ctx.fillStyle = sunGrad;
+    ctx.beginPath();
+    ctx.arc(640, 175, 185, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Distant monolith silhouettes
+    ctx.fillStyle = 'rgba(74, 42, 26, 0.34)';
+    ctx.fillRect(90, 210, 95, 430);
+    ctx.beginPath(); ctx.moveTo(90, 210); ctx.lineTo(137.5, 155); ctx.lineTo(185, 210); ctx.fill();
+
+    ctx.fillRect(1080, 190, 110, 450);
+    ctx.beginPath(); ctx.moveTo(1080, 190); ctx.lineTo(1135, 130); ctx.lineTo(1190, 190); ctx.fill();
+
+    // Distant dune band
+    ctx.fillStyle = 'rgba(130, 74, 40, 0.25)';
+    ctx.beginPath();
+    ctx.moveTo(0, 560);
+    ctx.quadraticCurveTo(320, 480, 640, 545);
+    ctx.quadraticCurveTo(960, 610, 1280, 515);
+    ctx.lineTo(1280, 720);
+    ctx.lineTo(0, 720);
+    ctx.fill();
+  }
+
+  function drawPillars() {
+    for (const p of level.pillars) {
+      const grad = ctx.createLinearGradient(p.x, p.y, p.x + p.w, p.y);
+      grad.addColorStop(0, '#6e4527');
+      grad.addColorStop(0.5, '#966037');
+      grad.addColorStop(1, '#4f301a');
+      ctx.fillStyle = grad;
+      ctx.fillRect(p.x, p.y, p.w, p.h);
+      ctx.strokeStyle = 'rgba(246, 231, 200, 0.22)';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(p.x, p.y, p.w, p.h);
+
+      // Etched obelisk notch lines
+      ctx.strokeStyle = 'rgba(31, 23, 18, 0.4)';
+      for (let y = p.y + 24; y < p.y + p.h - 14; y += 32) {
+        ctx.beginPath();
+        ctx.moveTo(p.x + 6, y);
+        ctx.lineTo(p.x + p.w - 6, y);
+        ctx.stroke();
+      }
+    }
+  }
+
+  function drawPlatforms() {
+    for (const pl of level.platforms) {
+      const grad = ctx.createLinearGradient(0, pl.y, 0, pl.y + pl.h);
+      if (pl.kind === 'floor') {
+        grad.addColorStop(0, '#c88d50');
+        grad.addColorStop(0.18, '#8a552f');
+        grad.addColorStop(1, '#4a2c19');
+      } else {
+        grad.addColorStop(0, '#dfb074');
+        grad.addColorStop(0.35, '#a46b3b');
+        grad.addColorStop(1, '#5d391f');
+      }
+      ctx.fillStyle = grad;
+      ctx.fillRect(pl.x, pl.y, pl.w, pl.h);
+
+      // Highlight top lip
+      ctx.fillStyle = 'rgba(255, 240, 205, 0.35)';
+      ctx.fillRect(pl.x, pl.y, pl.w, 3);
+      ctx.strokeStyle = 'rgba(42, 24, 13, 0.65)';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(pl.x, pl.y, pl.w, pl.h);
+    }
+  }
+
+  function drawKilns() {
+    const nearest = findNearestNode();
+
+    for (const k of kilns) {
+      const danger = k.heat > k.targetMax;
+      const ideal = k.heat >= k.targetMin && k.heat <= k.targetMax;
+
+      // Kiln arch body
+      ctx.fillStyle = '#3d2517';
+      ctx.beginPath();
+      ctx.roundRect(k.x - k.w / 2, k.y, k.w, k.h, [28, 28, 4, 4]);
+      ctx.fill();
+      ctx.strokeStyle = danger ? '#ff4757' : ideal ? '#f5a623' : '#b88346';
+      ctx.lineWidth = danger ? 3 : 2;
+      ctx.stroke();
+
+      // Fragile glowing core orb
+      const cx = k.x;
+      const cy = k.y + 44;
+      const glowR = 26 + Math.sin(time * 4 + k.id) * 3;
+      const coreGrad = ctx.createRadialGradient(cx, cy, 4, cx, cy, glowR);
+      if (danger) {
+        coreGrad.addColorStop(0, '#fff4f4');
+        coreGrad.addColorStop(0.5, '#ff5252');
+        coreGrad.addColorStop(1, 'rgba(255, 50, 50, 0)');
+      } else {
+        coreGrad.addColorStop(0, '#fff9eb');
+        coreGrad.addColorStop(0.45, ideal ? '#f5b942' : '#7fd8ce');
+        coreGrad.addColorStop(1, 'rgba(245, 185, 66, 0)');
+      }
+      ctx.fillStyle = coreGrad;
+      ctx.beginPath();
+      ctx.arc(cx, cy, glowR, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Alabaster core diamond
+      ctx.fillStyle = danger ? '#ffb8b8' : '#fff6e5';
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - 13);
+      ctx.lineTo(cx + 11, cy);
+      ctx.lineTo(cx, cy + 13);
+      ctx.lineTo(cx - 11, cy);
+      ctx.closePath();
+      ctx.fill();
+
+      // Pyrometer temperature bar inside arch
+      const barW = k.w - 36;
+      const barX = k.x - barW / 2;
+      const barY = k.y + 74;
+      ctx.fillStyle = 'rgba(0,0,0,0.45)';
+      ctx.fillRect(barX, barY, barW, 8);
+      // Target band
+      const minX = barX + (k.targetMin / 100) * barW;
+      const maxX = barX + (k.targetMax / 100) * barW;
+      ctx.fillStyle = 'rgba(45, 196, 182, 0.35)';
+      ctx.fillRect(minX, barY, maxX - minX, 8);
+      // Current heat fill
+      ctx.fillStyle = danger ? '#ff4757' : ideal ? '#f5a623' : '#e0b97e';
+      ctx.fillRect(barX, barY, (k.heat / 100) * barW, 8);
+
+      // Bronze rail
+      ctx.strokeStyle = '#c78b3a';
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.moveTo(k.railX1 - 12, k.railY);
+      ctx.lineTo(k.railX2 + 12, k.railY);
+      ctx.stroke();
+
+      // Rail nodes
+      for (let i = 0; i < k.nodes.length; i++) {
+        const n = k.nodes[i];
+        const ch = CHARGES[n.charge];
+        const pos = getNodeWorldPos(k, i);
+        const isTarget = nearest && nearest.kiln === k && nearest.index === i;
+
+        const r = 18 + n.pulse * 6;
+        if (isTarget) {
+          ctx.strokeStyle = '#fff6e5';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.arc(pos.x, pos.y, r + 7, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        // Glow
+        ctx.fillStyle = n.flash > 0 ? 'rgba(255, 71, 87, 0.7)' : ch.glow;
+        ctx.beginPath();
+        ctx.arc(pos.x, pos.y, r + 4, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Node body
+        ctx.fillStyle = '#241710';
+        ctx.beginPath();
+        ctx.arc(pos.x, pos.y, r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = ch.color;
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        // Glyph symbol
+        ctx.fillStyle = ch.color;
+        ctx.font = 'bold 18px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(ch.glyph, pos.x, pos.y + 1);
+      }
+    }
+  }
+
+  function drawArcs() {
+    for (const a of arcs) {
+      ctx.strokeStyle = `rgba(255, 95, 105, ${Math.min(1, a.life * 2.5)})`;
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(a.x1, a.y1);
+      const midX = (a.x1 + a.x2) / 2;
+      ctx.lineTo(midX, a.y1 + (Math.random() - 0.5) * 34);
+      ctx.lineTo(a.x2, a.y2);
+      ctx.stroke();
+    }
+  }
+
+  function drawPlayer() {
+    if (!player) return;
+    if (player.invuln > 0 && Math.floor(time * 18) % 2 === 0) return;
+
+    const x = player.x;
+    const y = player.y;
+    const w = player.w;
+    const h = player.h;
+
+    // Cloak & body
+    ctx.fillStyle = '#1f1712';
+    ctx.beginPath();
+    ctx.roundRect(x + 3, y + 14, w - 6, h - 14, 8);
+    ctx.fill();
+
+    // Sandstone-gold sash
+    ctx.fillStyle = '#f5a623';
+    ctx.fillRect(x + 5, y + 26, w - 10, 5);
+
+    // Scarf trailing with wind
+    const scarfDir = Math.abs(wind) > 25 ? Math.sign(wind) : -player.facing;
+    ctx.strokeStyle = '#2dc4b6';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(x + w / 2, y + 18);
+    ctx.quadraticCurveTo(
+      x + w / 2 + scarfDir * 14,
+      y + 16 + Math.sin(time * 12) * 4,
+      x + w / 2 + scarfDir * 24,
+      y + 22
+    );
+    ctx.stroke();
+
+    // Head
+    ctx.fillStyle = '#f6e7c8';
+    ctx.beginPath();
+    ctx.arc(x + w / 2, y + 10, 9.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Eye
+    ctx.fillStyle = '#1f1712';
+    ctx.beginPath();
+    ctx.arc(x + w / 2 + player.facing * 4, y + 9, 2, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Shelter indicator
+    if (player.sheltered) {
+      ctx.fillStyle = 'rgba(45, 196, 182, 0.9)';
+      ctx.font = 'bold 11px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('SHELTER', x + w / 2, y - 10);
+    }
+  }
+
+  function drawDust() {
+    for (const d of dust) {
+      ctx.fillStyle = `rgba(255, 232, 185, ${d.alpha})`;
+      ctx.beginPath();
+      ctx.ellipse(d.x, d.y, d.r * (1 + Math.abs(wind) / 140), d.r * 0.75, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  function drawParticles() {
+    for (const p of particles) {
+      ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function drawFloatTexts() {
+    ctx.font = 'bold 14px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    for (const f of floatTexts) {
+      ctx.globalAlpha = Math.max(0, f.life);
+      ctx.fillStyle = f.color;
+      ctx.fillText(f.text, f.x, f.y);
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  // Boot directly into living desert backdrop
+  loadLevel(0, false);
+  requestAnimationFrame(step);
+})();

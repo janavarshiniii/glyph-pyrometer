@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Glyph Pyrometer</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="game-shell">
+    <canvas id="game-canvas"></canvas>
+
+    <!-- Top Diegetic HUD -->
+    <header id="hud" class="hud hidden">
+      <div class="hud-group">
+        <div class="hud-pill" title="Current Court">
+          <span class="hud-label">COURT</span>
+          <span id="hud-level" class="hud-value">I / III</span>
+        </div>
+        <div class="hud-pill" title="Etched Glyphs">
+          <span class="hud-label">ETCHED</span>
+          <span id="hud-etched" class="hud-value">0 / 6</span>
+        </div>
+        <div class="hud-pill" title="Score">
+          <span class="hud-label">SCORE</span>
+          <span id="hud-score" class="hud-value">0</span>
+        </div>
+      </div>
+
+      <div class="hud-group">
+        <div class="hud-pill wind-pill" id="wind-pill" title="Desert Wind">
+          <span class="hud-label">WIND</span>
+          <span id="hud-wind-arrow" class="wind-arrow">—</span>
+          <div class="wind-bar"><div id="hud-wind-fill" class="wind-fill"></div></div>
+        </div>
+        <div class="hud-pill" title="Core Integrity">
+          <span class="hud-label">CORES</span>
+          <span id="hud-cores" class="hud-value">♥♥♥</span>
+        </div>
+        <button id="btn-mute" class="icon-btn" aria-label="Toggle Audio" title="Mute / Unmute (M)">🔊</button>
+        <button id="btn-restart" class="icon-btn" aria-label="Restart Court" title="Restart Court (R)">↻</button>
+      </div>
+    </header>
+
+    <!-- Subtle Bottom Controls Strip -->
+    <div id="controls-bar" class="controls-bar hidden">
+      <span><kbd>A/D</kbd> or <kbd>←/→</kbd> Move</span>
+      <span><kbd>W</kbd>/<kbd>↑</kbd>/<kbd>Space</kbd> Jump</span>
+      <span><kbd>E</kbd>/<kbd>J</kbd> Etch Node</span>
+      <span><kbd>Q</kbd>/<kbd>K</kbd> Shift Rail</span>
+      <span class="hint-rule">Keep identical charges apart</span>
+    </div>
+
+    <!-- Title Screen Overlay -->
+    <div id="overlay-title" class="overlay">
+      <div class="panel title-panel">
+        <div class="glyph-crest">◈ ⬡ △</div>
+        <h1>GLYPH PYROMETER</h1>
+        <p class="subtitle">
+          Platform across sunlit sandstone monolith courts. Etch and shift charged glyph nodes on bronze rails to regulate kiln zones — without melting fragile cores, letting two identical charges touch the same rail, or being swept away by eroding desert winds.
+        </p>
+        <div class="legend-row">
+          <div class="legend-item"><span class="chip chip-solar">◈</span> Solar</div>
+          <div class="legend-item"><span class="chip chip-vellum">⬡</span> Vellum</div>
+          <div class="legend-item"><span class="chip chip-cinnabar">△</span> Cinnabar</div>
+        </div>
+        <button id="btn-start" class="primary-btn">Enter the Court</button>
+      </div>
+    </div>
+
+    <!-- Stage Clear Overlay -->
+    <div id="overlay-clear" class="overlay hidden">
+      <div class="panel">
+        <div class="glyph-crest">✦ ◈ ✦</div>
+        <h2 id="clear-title">COURT STABILIZED</h2>
+        <p id="clear-desc" class="subtitle">All kiln zones etched and vented cleanly.</p>
+        <div class="stat-row">
+          <div><span class="hud-label">SCORE</span><div id="clear-score" class="stat-num">0</div></div>
+          <div><span class="hud-label">CORES</span><div id="clear-cores" class="stat-num">3</div></div>
+        </div>
+        <button id="btn-next" class="primary-btn">Next Court</button>
+      </div>
+    </div>
+
+    <!-- Game Over Overlay -->
+    <div id="overlay-fail" class="overlay hidden">
+      <div class="panel">
+        <div class="glyph-crest">✕ ◈ ✕</div>
+        <h2 id="fail-title">CORE MELTED</h2>
+        <p id="fail-desc" class="subtitle">An unvented surge shattered the fragile kiln core.</p>
+        <div class="stat-row">
+          <div><span class="hud-label">SCORE</span><div id="fail-score" class="stat-num">0</div></div>
+          <div><span class="hud-label">COURT</span><div id="fail-level" class="stat-num">I</div></div>
+        </div>
+        <button id="btn-retry" class="primary-btn">Retry Court</button>
+      </div>
+    </div>
+
+    <!-- Touch Controls for Mobile -->
+    <div id="touch-controls" class="touch-controls hidden">
+      <div class="touch-cluster">
+        <button class="touch-btn" id="t-left" aria-label="Left">◀</button>
+        <button class="touch-btn" id="t-right" aria-label="Right">▶</button>
+      </div>
+      <div class="touch-cluster">
+        <button class="touch-btn action-btn" id="t-shift" aria-label="Shift Rail">⇄</button>
+        <button class="touch-btn action-btn" id="t-etch" aria-label="Etch Node">◈</button>
+        <button class="touch-btn jump-btn" id="t-jump" aria-label="Jump">▲</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
