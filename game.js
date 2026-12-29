@@ -591,10 +591,10 @@
           kiln.feedbackTimer = 0.65;
 
           etchedCount += 1;
-          score += 150;
+          score += 50;
           sfx.match();
           addParticles(pos.x, pos.y, CHARGES[nextCharge].color, 22, 190);
-          addFloatText(pos.x, pos.y - 32, 'MATCHED! +150', '#2dc4b6');
+          addFloatText(pos.x, pos.y - 32, 'MATCHED! +50', '#2dc4b6');
 
           // Cycle to a new target filament color for the next match
           kiln.targetCharge = (kiln.targetCharge + 1) % CHARGES.length;
@@ -627,7 +627,7 @@
 
       etchedCount += 1;
       const inBand = kiln.heat >= kiln.targetMin && kiln.heat <= kiln.targetMax;
-      const pts = inBand ? 150 : 90;
+      const pts = inBand ? 50 : 30;
       score += pts;
       sfx.etch();
       addParticles(pos.x, pos.y, CHARGES[nextCharge].color, 18, 170);
@@ -694,9 +694,9 @@
         targetKiln.feedbackColor = '#2dc4b6';
         targetKiln.feedbackTimer = 0.5;
         etchedCount += 1;
-        score += 120;
+        score += 50;
         sfx.match();
-        addFloatText(dstPos.x, dstPos.y - 30, 'RAIL MATCH +120', '#2dc4b6');
+        addFloatText(dstPos.x, dstPos.y - 30, 'RAIL MATCH +50', '#2dc4b6');
         targetKiln.targetCharge = (targetKiln.targetCharge + 1) % CHARGES.length;
         if (etchedCount >= level.goalEtches) {
           score += cores * 200;
