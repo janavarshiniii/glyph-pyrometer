@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Glyph Pyrometer</title>
+  <title>Sandstorm Dash</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -13,64 +13,67 @@
     <!-- Top Diegetic HUD -->
     <header id="hud" class="hud hidden">
       <div class="hud-group">
-        <div class="hud-pill" title="Current Court">
+        <div class="hud-pill" title="Current Stage">
           <span class="hud-label">STAGE</span>
           <span id="hud-level" class="hud-value">I / III</span>
         </div>
-        <div class="hud-pill" title="Stabilized Kiln Zones">
-          <span class="hud-label">STABLE</span>
-          <span id="hud-etched" class="hud-value">0 / 1</span>
+        <div class="hud-pill" title="Shards Collected">
+          <span class="hud-label">SHARDS</span>
+          <span id="hud-shards" class="hud-value">0 / 10</span>
         </div>
         <div class="hud-pill" title="Score">
           <span class="hud-label">SCORE</span>
           <span id="hud-score" class="hud-value">0</span>
         </div>
+        <div class="hud-pill" title="Combo Multiplier">
+          <span class="hud-label">COMBO</span>
+          <span id="hud-combo" class="hud-value">x1</span>
+        </div>
       </div>
 
       <div class="hud-group">
-        <div class="hud-pill wind-pill" id="wind-pill" title="Desert Wind">
-          <span class="hud-label">WIND</span>
-          <span id="hud-wind-arrow" class="wind-arrow">—</span>
-          <div class="wind-bar"><div id="hud-wind-fill" class="wind-fill"></div></div>
+        <div class="hud-pill dash-pill" title="Dash Stamina">
+          <span class="hud-label">DASH</span>
+          <div class="dash-bar"><div id="hud-dash-fill" class="dash-fill"></div></div>
         </div>
-        <div class="hud-pill" title="Core Integrity">
-          <span class="hud-label">CORES</span>
-          <span id="hud-cores" class="hud-value">♥♥♥</span>
+        <div class="hud-pill" title="Health">
+          <span class="hud-label">LIFE</span>
+          <span id="hud-lives" class="hud-value">♥♥♥♥♥</span>
         </div>
         <button id="btn-home" class="icon-btn" aria-label="Home" title="Home">⌂</button>
         <button id="btn-levels" class="icon-btn" aria-label="Levels" title="Levels">☰</button>
         <button id="btn-howto" class="icon-btn" aria-label="How to Play" title="How to Play">?</button>
         <button id="btn-settings" class="icon-btn" aria-label="Settings" title="Settings">⚙</button>
         <button id="btn-mute" class="icon-btn" aria-label="Toggle Audio" title="Mute / Unmute (M)">🔊</button>
-        <button id="btn-restart" class="icon-btn" aria-label="Restart Court" title="Restart Court (R)">↻</button>
+        <button id="btn-restart" class="icon-btn" aria-label="Restart Stage" title="Restart Stage (R)">↻</button>
       </div>
     </header>
 
-    <!-- Top-Right Core Match Hint Box -->
+    <!-- Top-Right Hint Box -->
     <div id="core-hint" class="core-hint hidden">
-      <span class="hint-title">CORE HINT</span>
-      <span id="core-hint-text" class="hint-body">Match ◈ SOLAR</span>
+      <span class="hint-title">OBJECTIVE</span>
+      <span id="core-hint-text" class="hint-body">Collect 10 Shards</span>
     </div>
 
-    <!-- Subtle Bottom Controls Strip -->
+    <!-- Bottom Controls Strip -->
     <div id="controls-bar" class="controls-bar hidden">
-      <span><strong>Click/Tap any node</strong> to match & cool kiln (+50)</span>
-      <span><kbd>Q</kbd> Move Rail</span>
-      <span class="hint-rule">Win: Stabilize all kilns in the green band together</span>
+      <span><kbd>WASD</kbd> / <kbd>Arrows</kbd> or <strong>Hold Mouse</strong> to Move</span>
+      <span><kbd>Space</kbd> / <kbd>Shift</kbd> Sand Dash</span>
+      <span class="hint-rule">Avoid swirling cyclones · Collect glowing shards</span>
     </div>
 
     <!-- Title Screen Overlay -->
     <div id="overlay-title" class="overlay">
       <div class="panel title-panel">
-        <div class="glyph-crest">◈ ⬡ △</div>
-        <h1>GLYPH PYROMETER</h1>
+        <div class="glyph-crest">✦ ◈ ✦</div>
+        <h1>SANDSTORM DASH</h1>
         <p class="subtitle">
-          Complete both stages in sunlit sandstone monolith courts: regulate kiln zones by etching and shifting charged glyph nodes on bronze rails—without melting fragile cores, letting two identical charges touch the same rail, or being swept by eroding desert winds.
+          Glide across moonlit desert dunes to gather radiant glyph shards while dodging swirling sandstorm cyclones. Time your Sand Dash to slip past danger and build high-score combos!
         </p>
         <div class="legend-row">
-          <div class="legend-item"><span class="chip chip-solar">◈</span> Solar</div>
-          <div class="legend-item"><span class="chip chip-vellum">⬡</span> Vellum</div>
-          <div class="legend-item"><span class="chip chip-cinnabar">△</span> Cinnabar</div>
+          <div class="legend-item"><span class="chip chip-solar">◈</span> +50</div>
+          <div class="legend-item"><span class="chip chip-vellum">⬡</span> +75</div>
+          <div class="legend-item"><span class="chip chip-cinnabar">△</span> +100</div>
         </div>
         <button id="btn-start" class="primary-btn">Enter Stage I</button>
         <button id="btn-start-l2" class="primary-btn secondary-btn" disabled>🔒 Stage II</button>
@@ -88,11 +91,11 @@
       <div class="panel modal-panel">
         <h2>HOW TO PLAY</h2>
         <ul class="howto-list">
-          <li><strong>Move & Jump:</strong> Use <kbd>A</kbd>/<kbd>D</kbd> or <kbd>←</kbd>/<kbd>→</kbd> to run, <kbd>W</kbd>/<kbd>↑</kbd>/<kbd>Space</kbd> to jump.</li>
-          <li><strong>Etch Node (<kbd>E</kbd>/<kbd>J</kbd>):</strong> Cycle the nearest glyph node to match the kiln's target color (◈ Solar, ⬡ Vellum, △ Cinnabar).</li>
-          <li><strong>Move Rail (<kbd>Q</kbd>/<kbd>K</kbd>):</strong> On multi-rail stages, swap/move the nearest node to the next kiln rail.</li>
-          <li><strong>Unique Charges:</strong> Never let two identically charged nodes touch on the same rail—in Stage III, duplicates anywhere on the rail overload it!</li>
-          <li><strong>Shelter from Wind:</strong> Stand downwind behind sandstone monolith pillars to block eroding desert gusts.</li>
+          <li><strong>Move:</strong> Use <kbd>WASD</kbd> or <kbd>Arrow Keys</kbd>, or hold/drag with your mouse or finger.</li>
+          <li><strong>Sand Dash (<kbd>Space</kbd> / <kbd>Shift</kbd>):</strong> Burst forward with brief invulnerability to escape tight cyclone traps.</li>
+          <li><strong>Collect Shards:</strong> Grab glowing ◈ Solar, ⬡ Vellum, and △ Cinnabar shards quickly to build your combo multiplier.</li>
+          <li><strong>Starlight Orbs:</strong> Catch rare pulsing white orbs to trigger a temporary shard magnet!</li>
+          <li><strong>Avoid Cyclones:</strong> Watch for spinning warning rings before a new cyclone appears.</li>
         </ul>
         <button id="btn-close-howto" class="primary-btn">Got It</button>
       </div>
@@ -103,9 +106,9 @@
       <div class="panel modal-panel">
         <h2>SELECT STAGE</h2>
         <div class="level-list">
-          <button id="pick-l1" class="level-card"><strong>Stage I</strong><span>Sunlit Forecourt · Basic Matching</span></button>
-          <button id="pick-l2" class="level-card" disabled><strong>Stage II</strong><span>🔒 Twin Obelisk Court · Rail Positioning</span></button>
-          <button id="pick-l3" class="level-card" disabled><strong>Stage III</strong><span>🔒 High Kiln Sanctum · Multi-Node</span></button>
+          <button id="pick-l1" class="level-card"><strong>Stage I</strong><span>Twilight Dunes · 10 Shards</span></button>
+          <button id="pick-l2" class="level-card" disabled><strong>Stage II</strong><span>🔒 Cyclone Basin · 16 Shards</span></button>
+          <button id="pick-l3" class="level-card" disabled><strong>Stage III</strong><span>🔒 Starlight Vortex · 24 Shards</span></button>
         </div>
         <button id="btn-close-levels" class="primary-btn secondary-btn">Close</button>
       </div>
@@ -127,13 +130,13 @@
     <div id="overlay-clear" class="overlay hidden">
       <div class="panel">
         <div class="glyph-crest">✦ ◈ ✦</div>
-        <h2 id="clear-title">COURT STABILIZED</h2>
-        <p id="clear-desc" class="subtitle">All kiln zones etched and vented cleanly.</p>
+        <h2 id="clear-title">STAGE CLEARED</h2>
+        <p id="clear-desc" class="subtitle">You outran the sandstorm!</p>
         <div class="stat-row">
           <div><span class="hud-label">SCORE</span><div id="clear-score" class="stat-num">0</div></div>
-          <div><span class="hud-label">CORES</span><div id="clear-cores" class="stat-num">3</div></div>
+          <div><span class="hud-label">LIFE LEFT</span><div id="clear-lives" class="stat-num">5</div></div>
         </div>
-        <button id="btn-next" class="primary-btn">Next Court</button>
+        <button id="btn-next" class="primary-btn">Next Stage</button>
       </div>
     </div>
 
@@ -141,27 +144,20 @@
     <div id="overlay-fail" class="overlay hidden">
       <div class="panel">
         <div class="glyph-crest">✕ ◈ ✕</div>
-        <h2 id="fail-title">CORE MELTED</h2>
-        <p id="fail-desc" class="subtitle">An unvented surge shattered the fragile kiln core.</p>
+        <h2>SWEPT BY THE STORM</h2>
+        <p id="fail-desc" class="subtitle">The desert cyclones overwhelmed your traveler.</p>
         <div class="stat-row">
           <div><span class="hud-label">SCORE</span><div id="fail-score" class="stat-num">0</div></div>
-          <div><span class="hud-label">COURT</span><div id="fail-level" class="stat-num">I</div></div>
+          <div><span class="hud-label">STAGE</span><div id="fail-level" class="stat-num">I</div></div>
         </div>
-        <button id="btn-retry" class="primary-btn">Retry Court</button>
+        <button id="btn-retry" class="primary-btn">Retry Stage</button>
       </div>
     </div>
 
-    <!-- Touch Controls for Mobile -->
+    <!-- Mobile Dash Button -->
     <div id="touch-controls" class="touch-controls hidden">
-      <div class="touch-cluster">
-        <button class="touch-btn" id="t-left" aria-label="Left">◀</button>
-        <button class="touch-btn" id="t-right" aria-label="Right">▶</button>
-      </div>
-      <div class="touch-cluster">
-        <button class="touch-btn action-btn" id="t-shift" aria-label="Shift Rail">⇄</button>
-        <button class="touch-btn action-btn" id="t-etch" aria-label="Etch Node">◈</button>
-        <button class="touch-btn jump-btn" id="t-jump" aria-label="Jump">▲</button>
-      </div>
+      <div></div>
+      <button class="touch-btn action-btn" id="t-dash" aria-label="Dash">⚡</button>
     </div>
   </div>
 
