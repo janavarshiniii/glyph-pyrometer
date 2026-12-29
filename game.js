@@ -95,6 +95,7 @@
       goalEtches: 10,
       windMax: 320,
       windPeriod: 4.8,
+      strictUniqueRail: true, // identical charges must never share the same rail
       playerStart: { x: 120, y: 575 },
       platforms: [
         { x: 0, y: 640, w: 1280, h: 80, kind: 'floor' },
@@ -113,27 +114,27 @@
       kilns: [
         {
           id: 0,
-          x: 400, y: 255, w: 165, h: 105,
+          x: 400, y: 255, w: 175, h: 105,
           targetMin: 42, targetMax: 66, heat: 55,
           targetCharge: 0,
-          railY: 340, railX1: 265, railX2: 535,
-          nodes: [0, 1, 2, 1]
+          railY: 340, railX1: 275, railX2: 525,
+          nodes: [0, 1, 2]
         },
         {
           id: 1,
-          x: 880, y: 255, w: 165, h: 105,
+          x: 880, y: 255, w: 175, h: 105,
           targetMin: 42, targetMax: 66, heat: 52,
           targetCharge: 1,
-          railY: 340, railX1: 745, railX2: 1015,
-          nodes: [2, 0, 1, 0]
+          railY: 340, railX1: 755, railX2: 1005,
+          nodes: [1, 2, 0]
         },
         {
           id: 2,
-          x: 640, y: 385, w: 185, h: 105,
+          x: 640, y: 385, w: 190, h: 105,
           targetMin: 38, targetMax: 64, heat: 58,
           targetCharge: 2,
-          railY: 470, railX1: 505, railX2: 775,
-          nodes: [1, 2, 0, 2]
+          railY: 470, railX1: 515, railX2: 765,
+          nodes: [2, 0, 1]
         }
       ]
     }
@@ -445,22 +446,25 @@
 
   function checkAdjacencyOverload(kiln) {
     if (kiln.overloadCd > 0) return false;
-    for (let i = 0; i < kiln.nodes.length - 1; i++) {
-      if (kiln.nodes[i].charge === kiln.nodes[i + 1].charge) {
-        // Arc overload!
-        const p1 = getNodeWorldPos(kiln, i);
-        const p2 = getNodeWorldPos(kiln, i + 1);
-        arcs.push({ x1: p1.x, y1: p1.y, x2: p2.x, y2: p2.y, life: 0.48 });
-        kiln.overloadCd = 1.1;
-        kiln.heat = Math.min(100, kiln.heat + 26);
-        kiln.nodes[i].flash = 0.6;
-        kiln.nodes[i + 1].flash = 0.6;
-        shake = 12;
-        sfx.overload();
-        addParticles((p1.x + p2.x) / 2, p1.y, '#ff4757', 22, 220);
-        addFloatText((p1.x + p2.x) / 2, p1.y - 34, 'ARC OVERLOAD!', '#ff6b78');
-        damageCore('Identical charges collided on the same rail.');
-        return true;
+    const strict = level && level.strictUniqueRail;
+    for (let i = 0; i < kiln.nodes.length; i++) {
+      for (let j = i + 1; j < (strict ? kiln.nodes.length : Math.min(i + 2, kiln.nodes.length)); j++) {
+        if (kiln.nodes[i].charge === kiln.nodes[j].charge) {
+          // Arc overload!
+          const p1 = getNodeWorldPos(kiln, i);
+          const p2 = getNodeWorldPos(kiln, j);
+          arcs.push({ x1: p1.x, y1: p1.y, x2: p2.x, y2: p2.y, life: 0.48 });
+          kiln.overloadCd = 1.1;
+          kiln.heat = Math.min(100, kiln.heat + 26);
+          kiln.nodes[i].flash = 0.6;
+          kiln.nodes[j].flash = 0.6;
+          shake = 12;
+          sfx.overload();
+          addParticles((p1.x + p2.x) / 2, p1.y, '#ff4757', 22, 220);
+          addFloatText((p1.x + p2.x) / 2, p1.y - 34, strict ? 'DUPLICATE ON RAIL!' : 'ARC OVERLOAD!', '#ff6b78');
+          damageCore('Identical charges shared the same rail.');
+          return true;
+        }
       }
     }
     return false;
@@ -1155,7 +1159,28 @@
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText(ch.glyph, pos.x, pos.y + 1);
+
+        // Clear charge label indicator beneath each node
+        ctx.fillStyle = 'rgba(255, 246, 229, 0.9)';
+        ctx.font = 'bold 9px system-ui, sans-serif';
+        ctx.fillText(ch.name[0], pos.x, pos.y + r + 10);
       }
+    }
+
+    // Preview cross-rail transfer link when standing near a node on multi-rail stages
+    if (nearest && kilns.length > 1) {
+      const dstKiln = kilns[(nearest.kiln.id + 1) % kilns.length];
+      const dstIdx = Math.min(nearest.index, dstKiln.nodes.length - 1);
+      const dstPos = getNodeWorldPos(dstKiln, dstIdx);
+      ctx.save();
+      ctx.setLineDash([6, 6]);
+      ctx.strokeStyle = 'rgba(246, 231, 200, 0.55)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(nearest.pos.x, nearest.pos.y);
+      ctx.lineTo(dstPos.x, dstPos.y);
+      ctx.stroke();
+      ctx.restore();
     }
   }
 
