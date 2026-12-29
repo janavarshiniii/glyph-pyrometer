@@ -86,51 +86,6 @@
           nodes: [1, 0, 2, 0]
         }
       ]
-    },
-    {
-      roman: 'III',
-      name: 'High Kiln Sanctum',
-      goalEtches: 9,
-      windMax: 275,
-      windPeriod: 7.0,
-      playerStart: { x: 120, y: 575 },
-      platforms: [
-        { x: 0, y: 640, w: 1280, h: 80, kind: 'floor' },
-        { x: 80, y: 505, w: 300, h: 24, kind: 'ledge' },
-        { x: 490, y: 490, w: 300, h: 24, kind: 'ledge' },
-        { x: 900, y: 505, w: 300, h: 24, kind: 'ledge' },
-        { x: 250, y: 360, w: 300, h: 24, kind: 'ledge' },
-        { x: 730, y: 360, w: 300, h: 24, kind: 'ledge' },
-        { x: 460, y: 230, w: 360, h: 24, kind: 'ledge' },
-      ],
-      pillars: [
-        { x: 410, y: 455, w: 32, h: 185 },
-        { x: 838, y: 455, w: 32, h: 185 },
-        { x: 624, y: 310, w: 32, h: 180 }
-      ],
-      kilns: [
-        {
-          id: 0,
-          x: 400, y: 255, w: 165, h: 105,
-          targetMin: 42, targetMax: 68, heat: 55,
-          railY: 340, railX1: 265, railX2: 535,
-          nodes: [0, 1, 2, 1]
-        },
-        {
-          id: 1,
-          x: 880, y: 255, w: 165, h: 105,
-          targetMin: 42, targetMax: 68, heat: 52,
-          railY: 340, railX1: 745, railX2: 1015,
-          nodes: [2, 0, 1, 0]
-        },
-        {
-          id: 2,
-          x: 640, y: 385, w: 185, h: 105,
-          targetMin: 38, targetMax: 66, heat: 58,
-          railY: 470, railX1: 505, railX2: 775,
-          nodes: [1, 2, 0, 2]
-        }
-      ]
     }
   ];
 
@@ -371,7 +326,7 @@
   }
 
   function updateHUD() {
-    hudLevel.textContent = `${level.roman} / III`;
+    hudLevel.textContent = `${level.roman} / II`;
     hudEtched.textContent = `${etchedCount} / ${level.goalEtches}`;
     hudScore.textContent = `${score}`;
     hudCores.textContent = '♥'.repeat(Math.max(0, cores)) + '♡'.repeat(Math.max(0, 3 - cores));
@@ -460,7 +415,7 @@
     const isFinal = levelIdx + 1 >= LEVELS.length;
     document.getElementById('clear-title').textContent = isFinal ? 'SANCTUM MASTERED' : 'COURT STABILIZED';
     document.getElementById('clear-desc').textContent = isFinal
-      ? 'All three monolith courts etched, vented, and preserved against the desert gale.'
+      ? 'Both monolith court stages etched, regulated, and preserved against the eroding desert winds.'
       : `All kiln zones in ${level.name} regulated cleanly.`;
     document.getElementById('clear-score').textContent = `${score}`;
     document.getElementById('clear-cores').textContent = `${cores}`;
