@@ -587,10 +587,10 @@
     overlayClear.classList.remove('hidden');
   }
 
-  // Action: Etch / cycle the nearest node's charge
-  function doEtch() {
+  // Action: Etch / cycle a specific node (defaults to nearest node)
+  function doEtch(targetHit = null) {
     if (mode !== 'playing') return;
-    const hit = findNearestNode();
+    const hit = targetHit || findNearestNode();
     if (!hit) return;
     const { kiln, index, pos } = hit;
     const node = kiln.nodes[index];
@@ -768,10 +768,28 @@
     }
   }
 
+  function getNodeAtPointer(clientX, clientY) {
+    const rect = canvas.getBoundingClientRect();
+    const wx = ((clientX - rect.left) / rect.width) * WORLD_W;
+    const wy = ((clientY - rect.top) / rect.height) * WORLD_H;
+    for (const k of kilns) {
+      for (let i = 0; i < k.nodes.length; i++) {
+        const p = getNodeWorldPos(k, i);
+        if (Math.hypot(wx - p.x, wy - p.y) <= 32) {
+          return { kiln: k, index: i, pos: p };
+        }
+      }
+    }
+    return null;
+  }
+
   canvas.addEventListener('pointerdown', (e) => {
     if (mode !== 'playing') return;
-    e.preventDefault();
-    oneButtonAction();
+    const clickedNode = getNodeAtPointer(e.clientX, e.clientY);
+    if (clickedNode) {
+      e.preventDefault();
+      doEtch(clickedNode);
+    }
   });
 
   // --- Input Handling ---
