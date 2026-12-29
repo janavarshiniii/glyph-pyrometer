@@ -170,10 +170,20 @@
   const hudCores = document.getElementById('hud-cores');
 
   const btnStart = document.getElementById('btn-start');
+  const btnStartL2 = document.getElementById('btn-start-l2');
   const btnNext = document.getElementById('btn-next');
   const btnRetry = document.getElementById('btn-retry');
   const btnMute = document.getElementById('btn-mute');
   const btnRestart = document.getElementById('btn-restart');
+
+  let level2Unlocked = localStorage.getItem('glyph_pyrometer_l2_unlocked') === '1';
+
+  function syncUnlockUI() {
+    if (!btnStartL2) return;
+    btnStartL2.disabled = !level2Unlocked;
+    btnStartL2.textContent = level2Unlocked ? 'Enter Stage II' : '🔒 Stage II Locked';
+  }
+  syncUnlockUI();
 
   const sfx = new SoundEngine();
 
@@ -423,13 +433,18 @@
     mode = 'clear';
     sfx.win();
     const isFinal = levelIdx + 1 >= LEVELS.length;
-    document.getElementById('clear-title').textContent = isFinal ? 'SANCTUM MASTERED' : 'COURT STABILIZED';
+    if (levelIdx === 0) {
+      level2Unlocked = true;
+      localStorage.setItem('glyph_pyrometer_l2_unlocked', '1');
+      syncUnlockUI();
+    }
+    document.getElementById('clear-title').textContent = isFinal ? 'SANCTUM MASTERED' : 'STAGE II UNLOCKED';
     document.getElementById('clear-desc').textContent = isFinal
       ? 'Both monolith court stages etched, regulated, and preserved against the eroding desert winds.'
-      : `All kiln zones in ${level.name} regulated cleanly.`;
+      : `All required filament matches in ${level.name} completed! Stage II is now unlocked.`;
     document.getElementById('clear-score').textContent = `${score}`;
     document.getElementById('clear-cores').textContent = `${cores}`;
-    btnNext.textContent = isFinal ? 'Play Again' : 'Next Court';
+    btnNext.textContent = isFinal ? 'Play Again' : 'Enter Stage II';
     overlayClear.classList.remove('hidden');
   }
 
@@ -567,6 +582,18 @@
 
   // Buttons
   btnStart.addEventListener('click', startGame);
+  btnStartL2?.addEventListener('click', () => {
+    if (!level2Unlocked) return;
+    sfx.ensure();
+    loadLevel(1, false);
+    mode = 'playing';
+    overlayTitle.classList.add('hidden');
+    overlayClear.classList.add('hidden');
+    overlayFail.classList.add('hidden');
+    hud.classList.remove('hidden');
+    controlsBar.classList.remove('hidden');
+    touchControls.classList.remove('hidden');
+  });
   btnNext.addEventListener('click', nextCourt);
   btnRetry.addEventListener('click', retryCourt);
   btnRestart.addEventListener('click', () => {

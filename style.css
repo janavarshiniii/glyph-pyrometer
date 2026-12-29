@@ -296,9 +296,22 @@ html, body {
   transition: transform 0.12s ease, filter 0.15s ease;
 }
 
-.primary-btn:hover {
+.primary-btn:hover:not(:disabled) {
   transform: translateY(-2px);
   filter: brightness(1.08);
+}
+
+.secondary-btn {
+  margin-left: 8px;
+  background: rgba(31, 23, 18, 0.85);
+  color: var(--sand-light);
+  border: 1px solid rgba(224, 185, 126, 0.45);
+  box-shadow: none;
+}
+
+.secondary-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
 }
 
 /* Touch Controls */
