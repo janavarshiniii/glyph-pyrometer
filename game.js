@@ -35,7 +35,7 @@
         {
           id: 0,
           x: 640, y: 360, w: 220, h: 105,
-          targetMin: 35, targetMax: 70, heat: 48,
+          targetMin: 35, targetMax: 70, heat: 78,
           targetCharge: 0, // Solar filament target for basic matching
           railY: 445, railX1: 550, railX2: 730,
           nodes: [1, 2] // two-node introductory pyrometer
@@ -66,7 +66,7 @@
         {
           id: 0,
           x: 240, y: 400, w: 195, h: 105,
-          targetMin: 42, targetMax: 66, heat: 54,
+          targetMin: 42, targetMax: 66, heat: 74,
           targetCharge: 0, // Solar
           railY: 485, railX1: 80, railX2: 400,
           nodes: [0, 2, 1, 0, 2]
@@ -74,7 +74,7 @@
         {
           id: 1,
           x: 1040, y: 400, w: 195, h: 105,
-          targetMin: 42, targetMax: 66, heat: 52,
+          targetMin: 42, targetMax: 66, heat: 76,
           targetCharge: 1, // Vellum
           railY: 485, railX1: 880, railX2: 1200,
           nodes: [1, 0, 2, 1, 0]
@@ -82,7 +82,7 @@
         {
           id: 2,
           x: 640, y: 270, w: 205, h: 105,
-          targetMin: 40, targetMax: 65, heat: 58,
+          targetMin: 40, targetMax: 65, heat: 78,
           targetCharge: 2, // Cinnabar
           railY: 355, railX1: 470, railX2: 810,
           nodes: [2, 1, 0, 2]
@@ -115,7 +115,7 @@
         {
           id: 0,
           x: 400, y: 255, w: 175, h: 105,
-          targetMin: 42, targetMax: 66, heat: 55,
+          targetMin: 42, targetMax: 66, heat: 75,
           targetCharge: 0,
           railY: 340, railX1: 275, railX2: 525,
           nodes: [0, 1, 2]
@@ -123,7 +123,7 @@
         {
           id: 1,
           x: 880, y: 255, w: 175, h: 105,
-          targetMin: 42, targetMax: 66, heat: 52,
+          targetMin: 42, targetMax: 66, heat: 77,
           targetCharge: 1,
           railY: 340, railX1: 755, railX2: 1005,
           nodes: [1, 2, 0]
@@ -131,7 +131,7 @@
         {
           id: 2,
           x: 640, y: 385, w: 190, h: 105,
-          targetMin: 38, targetMax: 64, heat: 58,
+          targetMin: 38, targetMax: 64, heat: 79,
           targetCharge: 2,
           railY: 470, railX1: 515, railX2: 765,
           nodes: [2, 0, 1]
@@ -280,6 +280,8 @@
   let cores = 3;
   let time = 0;
   let shake = 0;
+  let stabilizeHold = 0; // seconds all kilns have been simultaneously in-band
+  const STABILIZE_REQUIRED = 1.2;
 
   let wind = 0;          // current wind force (-windMax .. +windMax)
   let windTarget = 0;
@@ -344,6 +346,7 @@
     cores = 3;
     time = 0;
     shake = 0;
+    stabilizeHold = 0;
     wind = 0;
     windTarget = 0;
     windTimer = 1.6;
@@ -393,22 +396,6 @@
       feedbackTimer: 0
     }));
 
-    // Check End Goal Portal collision once unlocked
-    if (etchedCount >= level.goalEtches) {
-      const g = getGoalPortal();
-      if (
-        player.x + player.w > g.x &&
-        player.x < g.x + g.w &&
-        player.y + player.h > g.y &&
-        player.y < g.y + g.h
-      ) {
-        score += cores * 200;
-        updateHUD();
-        triggerClear();
-        return;
-      }
-    }
-
     updateHUD();
   }
 
@@ -445,9 +432,22 @@
     overlayFail.classList.add('hidden');
   }
 
+  function isKilnStable(k) {
+    return k.heat >= k.targetMin && k.heat <= k.targetMax;
+  }
+
+  function countStableKilns() {
+    let c = 0;
+    for (const k of kilns) {
+      if (isKilnStable(k)) c += 1;
+    }
+    return c;
+  }
+
   function updateHUD() {
+    const stableCount = kilns.length > 0 ? countStableKilns() : 0;
     hudLevel.textContent = `${level.roman} / III`;
-    hudEtched.textContent = `${etchedCount} / ${level.goalEtches}`;
+    hudEtched.textContent = `${stableCount} / ${kilns.length}`;
     hudScore.textContent = `${score}`;
     hudCores.textContent = '♥'.repeat(Math.max(0, cores)) + '♡'.repeat(Math.max(0, 3 - cores));
 
@@ -459,33 +459,23 @@
 
     // Update top-right core match hint box
     if (coreHintText && kilns.length > 0) {
-      if (etchedCount >= level.goalEtches) {
-        coreHintText.textContent = 'EXIT GATE OPEN →';
-        coreHintText.style.color = '#f5b942';
+      if (stableCount === kilns.length) {
+        const pct = Math.min(100, Math.round((stabilizeHold / STABILIZE_REQUIRED) * 100));
+        coreHintText.textContent = `STABILIZING... ${pct}%`;
+        coreHintText.style.color = '#2dc4b6';
       } else {
         const near = findNearestNode();
-        const activeKiln = near ? near.kiln : kilns[0];
+        const hotKiln = kilns.find(k => !isKilnStable(k)) || kilns[0];
+        const activeKiln = (near && !isKilnStable(near.kiln)) ? near.kiln : hotKiln;
         if (activeKiln.targetCharge !== null) {
           const tch = CHARGES[activeKiln.targetCharge];
-          coreHintText.textContent = `Match ${tch.glyph} ${tch.name.toUpperCase()} (E)`;
+          coreHintText.textContent = `Cool Kiln #${activeKiln.id + 1}: ${tch.glyph} ${tch.name.toUpperCase()}`;
           coreHintText.style.color = tch.color;
         } else {
-          coreHintText.textContent = 'Balance kiln heat (E)';
+          coreHintText.textContent = `Stabilize all ${kilns.length} kilns`;
           coreHintText.style.color = '#f6e7c8';
         }
       }
-    }
-  }
-
-  function getGoalPortal() {
-    return { x: WORLD_W - 95, y: 540, w: 66, h: 100 };
-  }
-
-  function maybeOpenGoal(pos) {
-    if (etchedCount === level.goalEtches && mode === 'playing') {
-      sfx.win();
-      addParticles(getGoalPortal().x + 33, getGoalPortal().y + 50, '#f5b942', 26, 200);
-      addFloatText(pos ? pos.x : WORLD_W / 2, pos ? pos.y - 42 : 300, 'GATE OPEN! →', '#f5b942');
     }
   }
   function getNodeWorldPos(kiln, i) {
@@ -620,10 +610,6 @@
 
           // Cycle to a new target filament color for the next match
           kiln.targetCharge = (kiln.targetCharge + 1) % CHARGES.length;
-
-          if (etchedCount >= level.goalEtches) {
-            maybeOpenGoal(pos);
-          }
         } else {
           // Incorrect filament color feedback
           kiln.heat = Math.min(98, kiln.heat + 7);
@@ -654,30 +640,7 @@
       sfx.etch();
       addParticles(pos.x, pos.y, CHARGES[nextCharge].color, 18, 170);
       addFloatText(pos.x, pos.y - 30, inBand ? `ETCHED +${pts}` : `TUNED +${pts}`, CHARGES[nextCharge].color);
-
-      if (etchedCount >= level.goalEtches) {
-        score += cores * 200;
-        updateHUD();
-        triggerClear();
-        return;
-      }
     }
-    // Check End Goal Portal collision once unlocked
-    if (etchedCount >= level.goalEtches) {
-      const g = getGoalPortal();
-      if (
-        player.x + player.w > g.x &&
-        player.x < g.x + g.w &&
-        player.y + player.h > g.y &&
-        player.y < g.y + g.h
-      ) {
-        score += cores * 200;
-        updateHUD();
-        triggerClear();
-        return;
-      }
-    }
-
     updateHUD();
   }
 
@@ -720,12 +683,6 @@
         sfx.match();
         addFloatText(dstPos.x, dstPos.y - 30, 'RAIL MATCH +50', '#2dc4b6');
         targetKiln.targetCharge = (targetKiln.targetCharge + 1) % CHARGES.length;
-        if (etchedCount >= level.goalEtches) {
-          score += cores * 200;
-          updateHUD();
-          triggerClear();
-          return;
-        }
       }
       updateHUD();
       return;
@@ -740,22 +697,6 @@
     addParticles(pos.x, pos.y, '#e0b97e', 12, 110);
     addFloatText(pos.x, pos.y - 28, 'RAIL SHIFTED', '#f6e7c8');
     checkAdjacencyOverload(kiln);
-    // Check End Goal Portal collision once unlocked
-    if (etchedCount >= level.goalEtches) {
-      const g = getGoalPortal();
-      if (
-        player.x + player.w > g.x &&
-        player.x < g.x + g.w &&
-        player.y + player.h > g.y &&
-        player.y < g.y + g.h
-      ) {
-        score += cores * 200;
-        updateHUD();
-        triggerClear();
-        return;
-      }
-    }
-
     updateHUD();
   }
 
@@ -1112,20 +1053,17 @@
       if (arcs[i].life <= 0) arcs.splice(i, 1);
     }
 
-    // Check End Goal Portal collision once unlocked
-    if (etchedCount >= level.goalEtches) {
-      const g = getGoalPortal();
-      if (
-        player.x + player.w > g.x &&
-        player.x < g.x + g.w &&
-        player.y + player.h > g.y &&
-        player.y < g.y + g.h
-      ) {
+    // Win condition: stabilize all kilns simultaneously inside their green target bands
+    if (countStableKilns() === kilns.length) {
+      stabilizeHold += dt;
+      if (stabilizeHold >= STABILIZE_REQUIRED) {
         score += cores * 200;
         updateHUD();
         triggerClear();
         return;
       }
+    } else {
+      stabilizeHold = 0;
     }
 
     updateHUD();
@@ -1142,10 +1080,10 @@
     if (level) {
       drawPillars();
       drawPlatforms();
-      drawGoalPortal();
       drawKilns();
       drawArcs();
       drawPlayer();
+      drawStabilizeBanner();
     }
     drawDust();
     drawParticles();
@@ -1264,43 +1202,35 @@
     }
   }
 
-  function drawGoalPortal() {
-    const g = getGoalPortal();
-    const open = etchedCount >= level.goalEtches;
-    const cx = g.x + g.w / 2;
-    const cy = g.y + g.h / 2;
+  function drawStabilizeBanner() {
+    if (mode !== 'playing' || stabilizeHold <= 0) return;
+    const ratio = Math.min(1, stabilizeHold / STABILIZE_REQUIRED);
+    const bw = 280;
+    const bh = 28;
+    const bx = WORLD_W / 2 - bw / 2;
+    const by = 82;
 
-    if (open) {
-      const glow = ctx.createRadialGradient(cx, cy, 8, cx, cy, 68 + Math.sin(time * 5) * 6);
-      glow.addColorStop(0, 'rgba(255, 240, 175, 0.95)');
-      glow.addColorStop(0.5, 'rgba(245, 166, 35, 0.48)');
-      glow.addColorStop(1, 'rgba(245, 166, 35, 0)');
-      ctx.fillStyle = glow;
-      ctx.beginPath();
-      ctx.arc(cx, cy, 74, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    // Archway
-    ctx.fillStyle = open ? '#2a1d10' : '#181424';
+    ctx.fillStyle = 'rgba(12, 24, 34, 0.9)';
     ctx.beginPath();
-    ctx.roundRect(g.x, g.y, g.w, g.h, [33, 33, 2, 2]);
+    ctx.roundRect(bx, by, bw, bh, 14);
     ctx.fill();
-    ctx.strokeStyle = open ? '#f5b942' : 'rgba(224, 185, 126, 0.4)';
-    ctx.lineWidth = open ? 4 : 2;
+
+    ctx.fillStyle = 'rgba(45, 196, 182, 0.35)';
+    ctx.beginPath();
+    ctx.roundRect(bx + 3, by + 3, (bw - 6) * ratio, bh - 6, 11);
+    ctx.fill();
+
+    ctx.strokeStyle = '#2dc4b6';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(bx, by, bw, bh, 14);
     ctx.stroke();
 
-    // Inner portal core
-    ctx.fillStyle = open ? 'rgba(245, 185, 66, 0.78)' : 'rgba(45, 52, 92, 0.55)';
-    ctx.beginPath();
-    ctx.roundRect(g.x + 10, g.y + 14, g.w - 20, g.h - 16, [22, 22, 2, 2]);
-    ctx.fill();
-
-    // Label above portal
-    ctx.fillStyle = open ? '#f5b942' : 'rgba(246, 231, 200, 0.72)';
-    ctx.font = 'bold 11px system-ui, sans-serif';
+    ctx.fillStyle = '#fff6e5';
+    ctx.font = 'bold 12px system-ui, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText(open ? 'EXIT GATE →' : `${Math.max(0, level.goalEtches - etchedCount)} LEFT`, cx, g.y - 12);
+    ctx.textBaseline = 'middle';
+    ctx.fillText(`ALL KILNS STABILIZED · ${Math.round(ratio * 100)}%`, WORLD_W / 2, by + bh / 2);
   }
 
   function drawKilns() {
