@@ -109,6 +109,7 @@
   const touchControls = document.getElementById('touch-controls');
 
   const overlayTitle = document.getElementById('overlay-title');
+  const overlayMenu = document.getElementById('overlay-menu');
   const overlayClear = document.getElementById('overlay-clear');
   const overlayFail = document.getElementById('overlay-fail');
   const overlayHowto = document.getElementById('overlay-howto');
@@ -122,6 +123,8 @@
   const hudDashFill = document.getElementById('hud-dash-fill');
   const hudLives = document.getElementById('hud-lives');
 
+  const btnNextPage = document.getElementById('btn-next-page');
+  const btnBackTitle = document.getElementById('btn-back-title');
   const btnStart = document.getElementById('btn-start');
   const btnStartL2 = document.getElementById('btn-start-l2');
   const btnStartL3 = document.getElementById('btn-start-l3');
@@ -361,6 +364,7 @@
     loadStage(idx, keepScore);
     mode = 'playing';
     overlayTitle.classList.add('hidden');
+    overlayMenu?.classList.add('hidden');
     overlayClear.classList.add('hidden');
     overlayFail.classList.add('hidden');
     hud.classList.remove('hidden');
@@ -412,6 +416,7 @@
     mode = 'title';
     overlayClear.classList.add('hidden');
     overlayFail.classList.add('hidden');
+    overlayMenu?.classList.add('hidden');
     overlayTitle.classList.remove('hidden');
     hud.classList.add('hidden');
     coreHint.classList.add('hidden');
@@ -459,6 +464,15 @@
   canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 
   // Buttons
+  btnNextPage?.addEventListener('click', () => {
+    sfx.ensure();
+    overlayTitle.classList.add('hidden');
+    overlayMenu?.classList.remove('hidden');
+  });
+  btnBackTitle?.addEventListener('click', () => {
+    overlayMenu?.classList.add('hidden');
+    overlayTitle.classList.remove('hidden');
+  });
   btnStart.addEventListener('click', () => launchStage(0, false));
   btnStartL2?.addEventListener('click', () => { if (level2Unlocked) launchStage(1, false); });
   btnStartL3?.addEventListener('click', () => { if (level3Unlocked) launchStage(2, false); });
