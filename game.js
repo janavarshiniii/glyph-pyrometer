@@ -67,6 +67,7 @@
           id: 0,
           x: 240, y: 400, w: 195, h: 105,
           targetMin: 42, targetMax: 66, heat: 54,
+          targetCharge: 0, // Solar
           railY: 485, railX1: 80, railX2: 400,
           nodes: [0, 2, 1, 0, 2]
         },
@@ -74,6 +75,7 @@
           id: 1,
           x: 1040, y: 400, w: 195, h: 105,
           targetMin: 42, targetMax: 66, heat: 52,
+          targetCharge: 1, // Vellum
           railY: 485, railX1: 880, railX2: 1200,
           nodes: [1, 0, 2, 1, 0]
         },
@@ -81,8 +83,57 @@
           id: 2,
           x: 640, y: 270, w: 205, h: 105,
           targetMin: 40, targetMax: 65, heat: 58,
+          targetCharge: 2, // Cinnabar
           railY: 355, railX1: 470, railX2: 810,
           nodes: [2, 1, 0, 2]
+        }
+      ]
+    },
+    {
+      roman: 'III',
+      name: 'High Kiln Sanctum',
+      goalEtches: 10,
+      windMax: 320,
+      windPeriod: 4.8,
+      playerStart: { x: 120, y: 575 },
+      platforms: [
+        { x: 0, y: 640, w: 1280, h: 80, kind: 'floor' },
+        { x: 80, y: 505, w: 300, h: 24, kind: 'ledge' },
+        { x: 490, y: 490, w: 300, h: 24, kind: 'ledge' },
+        { x: 900, y: 505, w: 300, h: 24, kind: 'ledge' },
+        { x: 250, y: 360, w: 300, h: 24, kind: 'ledge' },
+        { x: 730, y: 360, w: 300, h: 24, kind: 'ledge' },
+        { x: 460, y: 230, w: 360, h: 24, kind: 'ledge' },
+      ],
+      pillars: [
+        { x: 410, y: 455, w: 32, h: 185 },
+        { x: 838, y: 455, w: 32, h: 185 },
+        { x: 624, y: 310, w: 32, h: 180 }
+      ],
+      kilns: [
+        {
+          id: 0,
+          x: 400, y: 255, w: 165, h: 105,
+          targetMin: 42, targetMax: 66, heat: 55,
+          targetCharge: 0,
+          railY: 340, railX1: 265, railX2: 535,
+          nodes: [0, 1, 2, 1]
+        },
+        {
+          id: 1,
+          x: 880, y: 255, w: 165, h: 105,
+          targetMin: 42, targetMax: 66, heat: 52,
+          targetCharge: 1,
+          railY: 340, railX1: 745, railX2: 1015,
+          nodes: [2, 0, 1, 0]
+        },
+        {
+          id: 2,
+          x: 640, y: 385, w: 185, h: 105,
+          targetMin: 38, targetMax: 64, heat: 58,
+          targetCharge: 2,
+          railY: 470, railX1: 505, railX2: 775,
+          nodes: [1, 2, 0, 2]
         }
       ]
     }
@@ -171,17 +222,24 @@
 
   const btnStart = document.getElementById('btn-start');
   const btnStartL2 = document.getElementById('btn-start-l2');
+  const btnStartL3 = document.getElementById('btn-start-l3');
   const btnNext = document.getElementById('btn-next');
   const btnRetry = document.getElementById('btn-retry');
   const btnMute = document.getElementById('btn-mute');
   const btnRestart = document.getElementById('btn-restart');
 
   let level2Unlocked = localStorage.getItem('glyph_pyrometer_l2_unlocked') === '1';
+  let level3Unlocked = localStorage.getItem('glyph_pyrometer_l3_unlocked') === '1';
 
   function syncUnlockUI() {
-    if (!btnStartL2) return;
-    btnStartL2.disabled = !level2Unlocked;
-    btnStartL2.textContent = level2Unlocked ? 'Enter Stage II' : '🔒 Stage II Locked';
+    if (btnStartL2) {
+      btnStartL2.disabled = !level2Unlocked;
+      btnStartL2.textContent = level2Unlocked ? 'Stage II' : '🔒 Stage II';
+    }
+    if (btnStartL3) {
+      btnStartL3.disabled = !level3Unlocked;
+      btnStartL3.textContent = level3Unlocked ? 'Stage III' : '🔒 Stage III';
+    }
   }
   syncUnlockUI();
 
@@ -345,7 +403,7 @@
   }
 
   function updateHUD() {
-    hudLevel.textContent = `${level.roman} / II`;
+    hudLevel.textContent = `${level.roman} / III`;
     hudEtched.textContent = `${etchedCount} / ${level.goalEtches}`;
     hudScore.textContent = `${score}`;
     hudCores.textContent = '♥'.repeat(Math.max(0, cores)) + '♡'.repeat(Math.max(0, 3 - cores));
@@ -437,14 +495,19 @@
       level2Unlocked = true;
       localStorage.setItem('glyph_pyrometer_l2_unlocked', '1');
       syncUnlockUI();
+    } else if (levelIdx === 1) {
+      level3Unlocked = true;
+      localStorage.setItem('glyph_pyrometer_l3_unlocked', '1');
+      syncUnlockUI();
     }
-    document.getElementById('clear-title').textContent = isFinal ? 'SANCTUM MASTERED' : 'STAGE II UNLOCKED';
+    const nextStageRoman = levelIdx === 0 ? 'II' : 'III';
+    document.getElementById('clear-title').textContent = isFinal ? 'SANCTUM MASTERED' : `STAGE ${nextStageRoman} UNLOCKED`;
     document.getElementById('clear-desc').textContent = isFinal
-      ? 'Both monolith court stages etched, regulated, and preserved against the eroding desert winds.'
-      : `All required filament matches in ${level.name} completed! Stage II is now unlocked.`;
+      ? 'All three monolith court stages etched, regulated, and preserved against the eroding desert winds.'
+      : `All required rail arrangements in ${level.name} completed! Stage ${nextStageRoman} is now unlocked.`;
     document.getElementById('clear-score').textContent = `${score}`;
     document.getElementById('clear-cores').textContent = `${cores}`;
-    btnNext.textContent = isFinal ? 'Play Again' : 'Enter Stage II';
+    btnNext.textContent = isFinal ? 'Play Again' : `Enter Stage ${nextStageRoman}`;
     overlayClear.classList.remove('hidden');
   }
 
@@ -529,17 +592,60 @@
     updateHUD();
   }
 
-  // Action: Shift rail order right (rotates nodes along the bronze rail)
+  // Action: Move node between different rails (on multi-rail stages) or shift along rail
   function doShift() {
     if (mode !== 'playing') return;
     const hit = findNearestNode();
     if (!hit) return;
-    const { kiln, pos } = hit;
+    const { kiln, index, pos } = hit;
+
+    if (kilns.length > 1) {
+      const targetKiln = kilns[(kiln.id + 1) % kilns.length];
+      const srcNode = kiln.nodes[index];
+      const dstIdx = Math.min(index, targetKiln.nodes.length - 1);
+      const dstNode = targetKiln.nodes[dstIdx];
+
+      // Swap node charges across rails
+      const tmp = srcNode.charge;
+      srcNode.charge = dstNode.charge;
+      dstNode.charge = tmp;
+      srcNode.pulse = 0.9;
+      dstNode.pulse = 0.9;
+      sfx.shift();
+
+      const dstPos = getNodeWorldPos(targetKiln, dstIdx);
+      addParticles(pos.x, pos.y, '#e0b97e', 10, 120);
+      addParticles(dstPos.x, dstPos.y, CHARGES[dstNode.charge].color, 12, 130);
+      addFloatText(pos.x, pos.y - 28, 'MOVED RAIL →', '#f6e7c8');
+
+      // Incorrect positioning disrupts kiln regulation
+      const ov1 = checkAdjacencyOverload(kiln);
+      const ov2 = checkAdjacencyOverload(targetKiln);
+      if (!ov1 && !ov2 && targetKiln.targetCharge !== null && dstNode.charge === targetKiln.targetCharge) {
+        const mid = (targetKiln.targetMin + targetKiln.targetMax) / 2;
+        targetKiln.heat += (mid - targetKiln.heat) * 0.45;
+        targetKiln.feedbackColor = '#2dc4b6';
+        targetKiln.feedbackTimer = 0.5;
+        etchedCount += 1;
+        score += 120;
+        sfx.match();
+        addFloatText(dstPos.x, dstPos.y - 30, 'RAIL MATCH +120', '#2dc4b6');
+        targetKiln.targetCharge = (targetKiln.targetCharge + 1) % CHARGES.length;
+        if (etchedCount >= level.goalEtches) {
+          score += cores * 200;
+          updateHUD();
+          triggerClear();
+          return;
+        }
+      }
+      updateHUD();
+      return;
+    }
+
     const last = kiln.nodes.pop();
     kiln.nodes.unshift(last);
     kiln.nodes.forEach(n => { n.pulse = 0.7; });
     sfx.shift();
-    // Shifting safely vents excess heat
     const mid = (kiln.targetMin + kiln.targetMax) / 2;
     kiln.heat += (mid - kiln.heat) * 0.35;
     addParticles(pos.x, pos.y, '#e0b97e', 12, 110);
@@ -586,6 +692,18 @@
     if (!level2Unlocked) return;
     sfx.ensure();
     loadLevel(1, false);
+    mode = 'playing';
+    overlayTitle.classList.add('hidden');
+    overlayClear.classList.add('hidden');
+    overlayFail.classList.add('hidden');
+    hud.classList.remove('hidden');
+    controlsBar.classList.remove('hidden');
+    touchControls.classList.remove('hidden');
+  });
+  btnStartL3?.addEventListener('click', () => {
+    if (!level3Unlocked) return;
+    sfx.ensure();
+    loadLevel(2, false);
     mode = 'playing';
     overlayTitle.classList.add('hidden');
     overlayClear.classList.add('hidden');
