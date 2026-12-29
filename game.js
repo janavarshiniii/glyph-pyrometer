@@ -17,36 +17,27 @@
     {
       roman: 'I',
       name: 'Sunlit Forecourt',
-      goalEtches: 5,
-      windMax: 185,
-      windPeriod: 9.5,
-      playerStart: { x: 140, y: 580 },
+      goalEtches: 4,
+      windMax: 0,
+      windPeriod: 0,
+      playerStart: { x: 220, y: 580 },
       platforms: [
         { x: 0, y: 640, w: 1280, h: 80, kind: 'floor' },
-        { x: 110, y: 490, w: 230, h: 24, kind: 'ledge' },
-        { x: 420, y: 420, w: 440, h: 24, kind: 'ledge' },
-        { x: 940, y: 490, w: 230, h: 24, kind: 'ledge' },
-        { x: 250, y: 295, w: 240, h: 24, kind: 'ledge' },
-        { x: 790, y: 295, w: 240, h: 24, kind: 'ledge' },
+        { x: 430, y: 465, w: 420, h: 24, kind: 'ledge' },
+        { x: 180, y: 530, w: 180, h: 24, kind: 'ledge' },
+        { x: 920, y: 530, w: 180, h: 24, kind: 'ledge' },
       ],
       pillars: [
-        { x: 375, y: 460, w: 34, h: 180 },
-        { x: 871, y: 460, w: 34, h: 180 }
+        { x: 350, y: 460, w: 34, h: 180 },
+        { x: 896, y: 460, w: 34, h: 180 }
       ],
       kilns: [
         {
           id: 0,
-          x: 640, y: 315, w: 190, h: 105,
-          targetMin: 38, targetMax: 68, heat: 52,
-          railY: 400, railX1: 455, railX2: 825,
-          nodes: [0, 1, 2, 0] // never start with adjacent identical
-        },
-        {
-          id: 1,
-          x: 1120, y: 535, w: 130, h: 105,
-          targetMin: 35, targetMax: 65, heat: 48,
-          railY: 620, railX1: 950, railX2: 1190,
-          nodes: [1, 2, 0]
+          x: 640, y: 360, w: 220, h: 105,
+          targetMin: 35, targetMax: 70, heat: 48,
+          railY: 445, railX1: 550, railX2: 730,
+          nodes: [0, 1] // two-node introductory pyrometer
         }
       ]
     },
@@ -331,9 +322,10 @@
     hudScore.textContent = `${score}`;
     hudCores.textContent = '♥'.repeat(Math.max(0, cores)) + '♡'.repeat(Math.max(0, 3 - cores));
 
-    const wRatio = Math.min(1, Math.abs(wind) / level.windMax);
+    const wRatio = level.windMax > 0 ? Math.min(1, Math.abs(wind) / level.windMax) : 0;
     hudWindFill.style.width = `${Math.round(wRatio * 100)}%`;
-    if (Math.abs(wind) < 18) hudWindArrow.textContent = '·';
+    if (level.windMax === 0) hudWindArrow.textContent = '0';
+    else if (Math.abs(wind) < 18) hudWindArrow.textContent = '·';
     else hudWindArrow.textContent = wind > 0 ? '→' : '←';
   }
 
@@ -580,14 +572,19 @@
     if (mode !== 'playing') return;
 
     // --- Eroding Desert Wind Cycle ---
-    windTimer -= dt;
-    if (windTimer <= 0) {
-      const dir = Math.random() < 0.5 ? -1 : 1;
-      const strength = 0.45 + Math.random() * 0.55;
-      windTarget = dir * level.windMax * strength;
-      windTimer = level.windPeriod * (0.65 + Math.random() * 0.45);
+    if (level.windMax > 0) {
+      windTimer -= dt;
+      if (windTimer <= 0) {
+        const dir = Math.random() < 0.5 ? -1 : 1;
+        const strength = 0.45 + Math.random() * 0.55;
+        windTarget = dir * level.windMax * strength;
+        windTimer = level.windPeriod * (0.65 + Math.random() * 0.45);
+      }
+      wind += (windTarget - wind) * dt * 1.15;
+    } else {
+      wind = 0;
+      windTarget = 0;
     }
-    wind += (windTarget - wind) * dt * 1.15;
 
     // --- Player Physics ---
     if (player.invuln > 0) player.invuln -= dt;
