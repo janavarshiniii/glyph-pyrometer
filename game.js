@@ -391,6 +391,22 @@
       feedbackTimer: 0
     }));
 
+    // Check End Goal Portal collision once unlocked
+    if (etchedCount >= level.goalEtches) {
+      const g = getGoalPortal();
+      if (
+        player.x + player.w > g.x &&
+        player.x < g.x + g.w &&
+        player.y + player.h > g.y &&
+        player.y < g.y + g.h
+      ) {
+        score += cores * 200;
+        updateHUD();
+        triggerClear();
+        return;
+      }
+    }
+
     updateHUD();
   }
 
@@ -439,6 +455,17 @@
     else hudWindArrow.textContent = wind > 0 ? '→' : '←';
   }
 
+  function getGoalPortal() {
+    return { x: WORLD_W - 95, y: 540, w: 66, h: 100 };
+  }
+
+  function maybeOpenGoal(pos) {
+    if (etchedCount === level.goalEtches && mode === 'playing') {
+      sfx.win();
+      addParticles(getGoalPortal().x + 33, getGoalPortal().y + 50, '#f5b942', 26, 200);
+      addFloatText(pos ? pos.x : WORLD_W / 2, pos ? pos.y - 42 : 300, 'GATE OPEN! →', '#f5b942');
+    }
+  }
   function getNodeWorldPos(kiln, i) {
     const n = kiln.nodes.length;
     const span = kiln.railX2 - kiln.railX1;
@@ -573,10 +600,7 @@
           kiln.targetCharge = (kiln.targetCharge + 1) % CHARGES.length;
 
           if (etchedCount >= level.goalEtches) {
-            score += cores * 200;
-            updateHUD();
-            triggerClear();
-            return;
+            maybeOpenGoal(pos);
           }
         } else {
           // Incorrect filament color feedback
@@ -616,6 +640,22 @@
         return;
       }
     }
+    // Check End Goal Portal collision once unlocked
+    if (etchedCount >= level.goalEtches) {
+      const g = getGoalPortal();
+      if (
+        player.x + player.w > g.x &&
+        player.x < g.x + g.w &&
+        player.y + player.h > g.y &&
+        player.y < g.y + g.h
+      ) {
+        score += cores * 200;
+        updateHUD();
+        triggerClear();
+        return;
+      }
+    }
+
     updateHUD();
   }
 
@@ -678,6 +718,22 @@
     addParticles(pos.x, pos.y, '#e0b97e', 12, 110);
     addFloatText(pos.x, pos.y - 28, 'RAIL SHIFTED', '#f6e7c8');
     checkAdjacencyOverload(kiln);
+    // Check End Goal Portal collision once unlocked
+    if (etchedCount >= level.goalEtches) {
+      const g = getGoalPortal();
+      if (
+        player.x + player.w > g.x &&
+        player.x < g.x + g.w &&
+        player.y + player.h > g.y &&
+        player.y < g.y + g.h
+      ) {
+        score += cores * 200;
+        updateHUD();
+        triggerClear();
+        return;
+      }
+    }
+
     updateHUD();
   }
 
@@ -1012,6 +1068,22 @@
       if (arcs[i].life <= 0) arcs.splice(i, 1);
     }
 
+    // Check End Goal Portal collision once unlocked
+    if (etchedCount >= level.goalEtches) {
+      const g = getGoalPortal();
+      if (
+        player.x + player.w > g.x &&
+        player.x < g.x + g.w &&
+        player.y + player.h > g.y &&
+        player.y < g.y + g.h
+      ) {
+        score += cores * 200;
+        updateHUD();
+        triggerClear();
+        return;
+      }
+    }
+
     updateHUD();
   }
 
@@ -1026,6 +1098,7 @@
     if (level) {
       drawPillars();
       drawPlatforms();
+      drawGoalPortal();
       drawKilns();
       drawArcs();
       drawPlayer();
@@ -1145,6 +1218,45 @@
       ctx.lineWidth = 1.5;
       ctx.strokeRect(pl.x, pl.y, pl.w, pl.h);
     }
+  }
+
+  function drawGoalPortal() {
+    const g = getGoalPortal();
+    const open = etchedCount >= level.goalEtches;
+    const cx = g.x + g.w / 2;
+    const cy = g.y + g.h / 2;
+
+    if (open) {
+      const glow = ctx.createRadialGradient(cx, cy, 8, cx, cy, 68 + Math.sin(time * 5) * 6);
+      glow.addColorStop(0, 'rgba(255, 240, 175, 0.95)');
+      glow.addColorStop(0.5, 'rgba(245, 166, 35, 0.48)');
+      glow.addColorStop(1, 'rgba(245, 166, 35, 0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 74, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Archway
+    ctx.fillStyle = open ? '#2a1d10' : '#181424';
+    ctx.beginPath();
+    ctx.roundRect(g.x, g.y, g.w, g.h, [33, 33, 2, 2]);
+    ctx.fill();
+    ctx.strokeStyle = open ? '#f5b942' : 'rgba(224, 185, 126, 0.4)';
+    ctx.lineWidth = open ? 4 : 2;
+    ctx.stroke();
+
+    // Inner portal core
+    ctx.fillStyle = open ? 'rgba(245, 185, 66, 0.78)' : 'rgba(45, 52, 92, 0.55)';
+    ctx.beginPath();
+    ctx.roundRect(g.x + 10, g.y + 14, g.w - 20, g.h - 16, [22, 22, 2, 2]);
+    ctx.fill();
+
+    // Label above portal
+    ctx.fillStyle = open ? '#f5b942' : 'rgba(246, 231, 200, 0.72)';
+    ctx.font = 'bold 11px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(open ? 'EXIT GATE →' : `${Math.max(0, level.goalEtches - etchedCount)} LEFT`, cx, g.y - 12);
   }
 
   function drawKilns() {
