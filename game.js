@@ -36,8 +36,9 @@
           id: 0,
           x: 640, y: 360, w: 220, h: 105,
           targetMin: 35, targetMax: 70, heat: 48,
+          targetCharge: 0, // Solar filament target for basic matching
           railY: 445, railX1: 550, railX2: 730,
-          nodes: [0, 1] // two-node introductory pyrometer
+          nodes: [1, 2] // two-node introductory pyrometer
         }
       ]
     },
@@ -125,6 +126,13 @@
     etch() {
       this.tone(520, 0.16, 'triangle', 0.08, 780);
       setTimeout(() => this.tone(780, 0.18, 'sine', 0.06, 1040), 55);
+    }
+    match() {
+      this.tone(587, 0.14, 'triangle', 0.09, 784);
+      setTimeout(() => this.tone(880, 0.22, 'sine', 0.08, 1175), 60);
+    }
+    mismatch() {
+      this.tone(190, 0.18, 'sawtooth', 0.07, 145);
     }
     shift() { this.tone(320, 0.1, 'sine', 0.06, 260); }
     overload() {
@@ -265,7 +273,7 @@
       invuln: 0
     };
 
-    kilns = def.kilns.map(k => ({
+      kilns = def.kilns.map(k => ({
       id: k.id,
       x: k.x,
       y: k.y,
@@ -274,6 +282,7 @@
       targetMin: k.targetMin,
       targetMax: k.targetMax,
       heat: k.heat,
+      targetCharge: typeof k.targetCharge === 'number' ? k.targetCharge : null,
       railY: k.railY,
       railX1: k.railX1,
       railX2: k.railX2,
@@ -285,7 +294,9 @@
         idx: i
       })),
       cracks: 0,
-      overloadCd: 0
+      overloadCd: 0,
+      feedbackColor: null,
+      feedbackTimer: 0
     }));
 
     updateHUD();
@@ -438,6 +449,44 @@
     // Check if this causes two identical charges to touch on the same rail
     const overloaded = checkAdjacencyOverload(kiln);
     if (!overloaded) {
+      // If this kiln specifies a target filament color (Level 1), check match!
+      if (kiln.targetCharge !== null) {
+        if (nextCharge === kiln.targetCharge) {
+          const mid = (kiln.targetMin + kiln.targetMax) / 2;
+          kiln.heat += (mid - kiln.heat) * 0.55;
+          kiln.heat = Math.max(10, Math.min(95, kiln.heat));
+          kiln.feedbackColor = '#2dc4b6';
+          kiln.feedbackTimer = 0.65;
+
+          etchedCount += 1;
+          score += 150;
+          sfx.match();
+          addParticles(pos.x, pos.y, CHARGES[nextCharge].color, 22, 190);
+          addFloatText(pos.x, pos.y - 32, 'MATCHED! +150', '#2dc4b6');
+
+          // Cycle to a new target filament color for the next match
+          kiln.targetCharge = (kiln.targetCharge + 1) % CHARGES.length;
+
+          if (etchedCount >= level.goalEtches) {
+            score += cores * 200;
+            updateHUD();
+            triggerClear();
+            return;
+          }
+        } else {
+          // Incorrect filament color feedback
+          kiln.heat = Math.min(98, kiln.heat + 7);
+          kiln.feedbackColor = '#ff4757';
+          kiln.feedbackTimer = 0.5;
+          node.flash = 0.5;
+          sfx.mismatch();
+          addParticles(pos.x, pos.y, '#ff4757', 10, 120);
+          addFloatText(pos.x, pos.y - 30, `NEED ${CHARGES[kiln.targetCharge].name.toUpperCase()}`, '#ff6b78');
+        }
+        updateHUD();
+        return;
+      }
+
       // Safe etching regulates the kiln heat toward target midpoint & awards score
       const mid = (kiln.targetMin + kiln.targetMax) / 2;
       const diff = mid - kiln.heat;
@@ -671,6 +720,7 @@
     // --- Kiln Zones Thermal Simulation ---
     for (const k of kilns) {
       if (k.overloadCd > 0) k.overloadCd -= dt;
+      if (k.feedbackTimer > 0) k.feedbackTimer = Math.max(0, k.feedbackTimer - dt);
       // Wind fans kiln heat upward slightly when blowing strongly
       const fanHeat = Math.abs(wind) > 100 ? (Math.abs(wind) - 100) * 0.032 : 0;
       k.heat += (1.85 + fanHeat) * dt;
@@ -838,9 +888,29 @@
       ctx.beginPath();
       ctx.roundRect(k.x - k.w / 2, k.y, k.w, k.h, [28, 28, 4, 4]);
       ctx.fill();
-      ctx.strokeStyle = danger ? '#ff4757' : ideal ? '#f5a623' : '#b88346';
-      ctx.lineWidth = danger ? 3 : 2;
+      const archStroke = k.feedbackTimer > 0 && k.feedbackColor
+        ? k.feedbackColor
+        : (danger ? '#ff4757' : ideal ? '#f5a623' : '#b88346');
+      ctx.strokeStyle = archStroke;
+      ctx.lineWidth = (danger || k.feedbackTimer > 0) ? 4 : 2;
       ctx.stroke();
+
+      // Target filament badge above kiln arch (Level 1 basic filament matching)
+      if (k.targetCharge !== null) {
+        const tch = CHARGES[k.targetCharge];
+        ctx.fillStyle = '#241710';
+        ctx.beginPath();
+        ctx.roundRect(k.x - 56, k.y - 28, 112, 24, 12);
+        ctx.fill();
+        ctx.strokeStyle = tch.color;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.fillStyle = tch.color;
+        ctx.font = 'bold 12px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(`MATCH ${tch.glyph} ${tch.name.toUpperCase()}`, k.x, k.y - 16);
+      }
 
       // Fragile glowing core orb
       const cx = k.x;
@@ -893,6 +963,15 @@
       ctx.moveTo(k.railX1 - 12, k.railY);
       ctx.lineTo(k.railX2 + 12, k.railY);
       ctx.stroke();
+
+      // Rail socket markers beneath each node position
+      for (let i = 0; i < k.nodes.length; i++) {
+        const p = getNodeWorldPos(k, i);
+        ctx.fillStyle = '#4f301a';
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 10, 0, Math.PI * 2);
+        ctx.fill();
+      }
 
       // Rail nodes
       for (let i = 0; i < k.nodes.length; i++) {
