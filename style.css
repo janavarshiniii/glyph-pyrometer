@@ -225,23 +225,20 @@ html, body {
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
 }
 
-/* Neon Full-Page Homepage Styling (Electric Violet & Laser Blue) */
+/* Full-Page Homepage Styling (Warm Twilight Sandstone, Non-Neon) */
 #overlay-title {
   position: fixed;
   inset: 0;
   width: 100vw;
   height: 100vh;
   padding: 0;
-  background:
-    radial-gradient(circle at 25% 25%, rgba(76, 201, 240, 0.24), transparent 45%),
-    radial-gradient(circle at 75% 75%, rgba(157, 78, 221, 0.28), transparent 48%),
-    #090518;
+  background: linear-gradient(180deg, #1b2238 0%, #2b2432 55%, #4a3525 100%);
 }
 
 #overlay-title .title-panel {
   width: 100%;
   height: 100%;
-  border: 3px solid #4cc9f0;
+  border: 2px solid rgba(224, 185, 126, 0.35);
   border-radius: 0;
   padding: 40px 24px;
   display: flex;
@@ -249,62 +246,31 @@ html, body {
   align-items: center;
   justify-content: center;
   background:
-    radial-gradient(circle at 20% 20%, rgba(76, 201, 240, 0.18), transparent 42%),
-    radial-gradient(circle at 80% 80%, rgba(157, 78, 221, 0.22), transparent 45%),
-    linear-gradient(145deg, rgba(22, 12, 48, 0.94), rgba(9, 5, 24, 0.98));
-  box-shadow:
-    inset 0 0 48px rgba(76, 201, 240, 0.24),
-    inset 0 0 90px rgba(157, 78, 221, 0.24);
-  animation: neonPulse 3.2s ease-in-out infinite alternate;
+    radial-gradient(circle at 50% 35%, rgba(224, 185, 126, 0.14), transparent 58%),
+    linear-gradient(180deg, rgba(23, 30, 56, 0.94) 0%, rgba(36, 26, 22, 0.96) 100%);
+  box-shadow: inset 0 0 80px rgba(0, 0, 0, 0.45);
 }
 
 #overlay-title h1 {
   font-size: clamp(38px, 7vw, 82px);
-  font-weight: 900;
+  font-weight: 800;
   letter-spacing: 0.18em;
   margin-bottom: 36px;
-  background: linear-gradient(90deg, #4cc9f0, #e0aaff, #9d4edd, #4cc9f0);
-  background-size: 220% auto;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  filter: drop-shadow(0 0 18px rgba(76, 201, 240, 0.72)) drop-shadow(0 0 32px rgba(157, 78, 221, 0.6));
-  animation: neonShimmer 4s linear infinite;
+  color: #f6e7c8;
+  text-shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
 }
 
 #btn-next-page {
-  background: linear-gradient(90deg, #4cc9f0, #9d4edd);
-  color: #090518;
+  background: linear-gradient(180deg, #e0b97e, #b87b38);
+  color: #21140b;
   font-size: 16px;
   padding: 14px 40px;
-  box-shadow:
-    0 0 22px rgba(76, 201, 240, 0.65),
-    0 0 38px rgba(157, 78, 221, 0.55);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
 }
 
 #btn-next-page:hover {
-  transform: translateY(-2px) scale(1.04);
-  box-shadow:
-    0 0 30px rgba(76, 201, 240, 0.9),
-    0 0 52px rgba(157, 78, 221, 0.8);
-}
-
-@keyframes neonPulse {
-  from {
-    box-shadow:
-      inset 0 0 42px rgba(76, 201, 240, 0.2),
-      inset 0 0 80px rgba(157, 78, 221, 0.2);
-  }
-  to {
-    box-shadow:
-      inset 0 0 64px rgba(76, 201, 240, 0.35),
-      inset 0 0 110px rgba(157, 78, 221, 0.35);
-  }
-}
-
-@keyframes neonShimmer {
-  0% { background-position: 0% center; }
-  100% { background-position: 220% center; }
+  transform: translateY(-2px);
+  filter: brightness(1.06);
 }
 
 .glyph-crest {
