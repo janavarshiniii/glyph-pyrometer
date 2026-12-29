@@ -207,6 +207,8 @@
   const canvas = document.getElementById('game-canvas');
   const ctx = canvas.getContext('2d');
   const hud = document.getElementById('hud');
+  const coreHint = document.getElementById('core-hint');
+  const coreHintText = document.getElementById('core-hint-text');
   const controlsBar = document.getElementById('controls-bar');
   const touchControls = document.getElementById('touch-controls');
 
@@ -418,6 +420,7 @@
     overlayClear.classList.add('hidden');
     overlayFail.classList.add('hidden');
     hud.classList.remove('hidden');
+    coreHint?.classList.remove('hidden');
     controlsBar.classList.remove('hidden');
     touchControls.classList.remove('hidden');
   }
@@ -453,6 +456,25 @@
     if (level.windMax === 0) hudWindArrow.textContent = '0';
     else if (Math.abs(wind) < 18) hudWindArrow.textContent = '·';
     else hudWindArrow.textContent = wind > 0 ? '→' : '←';
+
+    // Update top-right core match hint box
+    if (coreHintText && kilns.length > 0) {
+      if (etchedCount >= level.goalEtches) {
+        coreHintText.textContent = 'EXIT GATE OPEN →';
+        coreHintText.style.color = '#f5b942';
+      } else {
+        const near = findNearestNode();
+        const activeKiln = near ? near.kiln : kilns[0];
+        if (activeKiln.targetCharge !== null) {
+          const tch = CHARGES[activeKiln.targetCharge];
+          coreHintText.textContent = `Match ${tch.glyph} ${tch.name.toUpperCase()} (E)`;
+          coreHintText.style.color = tch.color;
+        } else {
+          coreHintText.textContent = 'Balance kiln heat (E)';
+          coreHintText.style.color = '#f6e7c8';
+        }
+      }
+    }
   }
 
   function getGoalPortal() {
@@ -797,6 +819,7 @@
     overlayClear.classList.add('hidden');
     overlayFail.classList.add('hidden');
     hud.classList.remove('hidden');
+    coreHint?.classList.remove('hidden');
     controlsBar.classList.remove('hidden');
     touchControls.classList.remove('hidden');
   });
@@ -809,6 +832,7 @@
     overlayClear.classList.add('hidden');
     overlayFail.classList.add('hidden');
     hud.classList.remove('hidden');
+    coreHint?.classList.remove('hidden');
     controlsBar.classList.remove('hidden');
     touchControls.classList.remove('hidden');
   });
@@ -837,6 +861,7 @@
     overlayFail.classList.add('hidden');
     overlayTitle.classList.remove('hidden');
     hud.classList.add('hidden');
+    coreHint?.classList.add('hidden');
     controlsBar.classList.add('hidden');
     touchControls.classList.add('hidden');
   }
@@ -850,6 +875,7 @@
     overlayClear.classList.add('hidden');
     overlayFail.classList.add('hidden');
     hud.classList.remove('hidden');
+    coreHint?.classList.remove('hidden');
     controlsBar.classList.remove('hidden');
     touchControls.classList.remove('hidden');
   }
