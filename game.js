@@ -1263,6 +1263,48 @@
       ctx.stroke();
       ctx.restore();
     }
+
+    // Diegetic on-screen action prompt
+    if (nearest && mode === 'playing') {
+      const nNode = nearest.kiln.nodes[nearest.index];
+      const nextCh = (nNode.charge + 1) % CHARGES.length;
+      const willMatch = nearest.kiln.targetCharge !== null && nextCh === nearest.kiln.targetCharge;
+      const label = willMatch
+        ? 'Press E to MATCH!'
+        : (kilns.length > 1 ? 'E: Cycle  ·  Q: Move Rail' : 'Press E to Change Color');
+      const bw = willMatch ? 148 : (kilns.length > 1 ? 176 : 168);
+      const bx = Math.max(8, Math.min(WORLD_W - bw - 8, nearest.pos.x - bw / 2));
+      const by = nearest.pos.y - 54 + Math.sin(time * 6) * 2.5;
+
+      ctx.fillStyle = willMatch ? 'rgba(12, 92, 85, 0.94)' : 'rgba(31, 23, 18, 0.9)';
+      ctx.beginPath();
+      ctx.roundRect(bx, by, bw, 24, 12);
+      ctx.fill();
+      ctx.strokeStyle = willMatch ? '#2dc4b6' : '#f5a623';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.fillStyle = '#fff6e5';
+      ctx.font = 'bold 11.5px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(label, bx + bw / 2, by + 12);
+    } else if (!nearest && mode === 'playing' && levelIdx === 0 && kilns.length > 0) {
+      const firstPos = getNodeWorldPos(kilns[0], 0);
+      const by = firstPos.y - 56 + Math.sin(time * 4.5) * 4;
+      ctx.fillStyle = 'rgba(31, 23, 18, 0.86)';
+      ctx.beginPath();
+      ctx.roundRect(firstPos.x - 86, by, 172, 24, 12);
+      ctx.fill();
+      ctx.strokeStyle = '#f5a623';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.fillStyle = '#f6e7c8';
+      ctx.font = 'bold 11px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('Jump here & press E', firstPos.x, by + 12);
+    }
   }
 
   function drawArcs() {
