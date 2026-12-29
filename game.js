@@ -905,12 +905,8 @@
 
     const moveLeft = keys['KeyA'] || keys['ArrowLeft'] || touch.left;
     const moveRight = keys['KeyD'] || keys['ArrowRight'] || touch.right;
-    const manualInput = (moveRight ? 1 : 0) - (moveLeft ? 1 : 0);
-    // Auto-platformer: patrol smoothly back and forth unless manually overridden
-    if (player.x <= 24) player.facing = 1;
-    if (player.x + player.w >= WORLD_W - 24) player.facing = -1;
-    const moveInput = manualInput !== 0 ? manualInput : player.facing * 0.72;
-    if (manualInput !== 0) player.facing = manualInput;
+    const moveInput = (moveRight ? 1 : 0) - (moveLeft ? 1 : 0);
+    if (moveInput !== 0) player.facing = moveInput;
 
     const maxSpeed = 320;
     const accel = player.grounded ? 2100 : 1400;
