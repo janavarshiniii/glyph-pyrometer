@@ -225,7 +225,7 @@ html, body {
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
 }
 
-/* Neon Full-Page Homepage Styling */
+/* Neon Full-Page Homepage Styling (Electric Violet & Laser Blue) */
 #overlay-title {
   position: fixed;
   inset: 0;
@@ -233,15 +233,15 @@ html, body {
   height: 100vh;
   padding: 0;
   background:
-    radial-gradient(circle at 25% 25%, rgba(0, 245, 212, 0.24), transparent 45%),
-    radial-gradient(circle at 75% 75%, rgba(255, 42, 133, 0.26), transparent 48%),
-    #060816;
+    radial-gradient(circle at 25% 25%, rgba(76, 201, 240, 0.24), transparent 45%),
+    radial-gradient(circle at 75% 75%, rgba(157, 78, 221, 0.28), transparent 48%),
+    #090518;
 }
 
 #overlay-title .title-panel {
   width: 100%;
   height: 100%;
-  border: 3px solid #00f5d4;
+  border: 3px solid #4cc9f0;
   border-radius: 0;
   padding: 40px 24px;
   display: flex;
@@ -249,12 +249,12 @@ html, body {
   align-items: center;
   justify-content: center;
   background:
-    radial-gradient(circle at 20% 20%, rgba(0, 245, 212, 0.16), transparent 42%),
-    radial-gradient(circle at 80% 80%, rgba(255, 42, 133, 0.18), transparent 45%),
-    linear-gradient(145deg, rgba(14, 16, 40, 0.94), rgba(8, 10, 26, 0.98));
+    radial-gradient(circle at 20% 20%, rgba(76, 201, 240, 0.18), transparent 42%),
+    radial-gradient(circle at 80% 80%, rgba(157, 78, 221, 0.22), transparent 45%),
+    linear-gradient(145deg, rgba(22, 12, 48, 0.94), rgba(9, 5, 24, 0.98));
   box-shadow:
-    inset 0 0 48px rgba(0, 245, 212, 0.22),
-    inset 0 0 90px rgba(255, 42, 133, 0.18);
+    inset 0 0 48px rgba(76, 201, 240, 0.24),
+    inset 0 0 90px rgba(157, 78, 221, 0.24);
   animation: neonPulse 3.2s ease-in-out infinite alternate;
 }
 
@@ -263,44 +263,42 @@ html, body {
   font-weight: 900;
   letter-spacing: 0.18em;
   margin-bottom: 36px;
-  background: linear-gradient(90deg, #00f5d4, #ffe66d, #ff2a85, #00f5d4);
+  background: linear-gradient(90deg, #4cc9f0, #e0aaff, #9d4edd, #4cc9f0);
   background-size: 220% auto;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  filter: drop-shadow(0 0 18px rgba(0, 245, 212, 0.7)) drop-shadow(0 0 30px rgba(255, 42, 133, 0.5));
+  filter: drop-shadow(0 0 18px rgba(76, 201, 240, 0.72)) drop-shadow(0 0 32px rgba(157, 78, 221, 0.6));
   animation: neonShimmer 4s linear infinite;
 }
 
 #btn-next-page {
-  background: linear-gradient(90deg, #00f5d4, #ff2a85);
-  color: #090b1a;
+  background: linear-gradient(90deg, #4cc9f0, #9d4edd);
+  color: #090518;
   font-size: 16px;
   padding: 14px 40px;
   box-shadow:
-    0 0 20px rgba(0, 245, 212, 0.6),
-    0 0 36px rgba(255, 42, 133, 0.45);
+    0 0 22px rgba(76, 201, 240, 0.65),
+    0 0 38px rgba(157, 78, 221, 0.55);
 }
 
 #btn-next-page:hover {
   transform: translateY(-2px) scale(1.04);
   box-shadow:
-    0 0 28px rgba(0, 245, 212, 0.85),
-    0 0 48px rgba(255, 42, 133, 0.7);
+    0 0 30px rgba(76, 201, 240, 0.9),
+    0 0 52px rgba(157, 78, 221, 0.8);
 }
 
 @keyframes neonPulse {
   from {
     box-shadow:
-      0 0 22px rgba(0, 245, 212, 0.4),
-      0 0 54px rgba(255, 42, 133, 0.28),
-      inset 0 0 20px rgba(0, 245, 212, 0.1);
+      inset 0 0 42px rgba(76, 201, 240, 0.2),
+      inset 0 0 80px rgba(157, 78, 221, 0.2);
   }
   to {
     box-shadow:
-      0 0 32px rgba(0, 245, 212, 0.65),
-      0 0 74px rgba(255, 42, 133, 0.48),
-      inset 0 0 28px rgba(255, 42, 133, 0.15);
+      inset 0 0 64px rgba(76, 201, 240, 0.35),
+      inset 0 0 110px rgba(157, 78, 221, 0.35);
   }
 }
 
